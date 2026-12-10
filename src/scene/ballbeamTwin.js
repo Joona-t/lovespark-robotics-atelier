@@ -236,10 +236,62 @@ export function buildRobotFleetPreview(robotDef, fleetData, propsData) {
  * filament-matched cel shading (PETG Basic, translucent glowing PETG, matte TPU 95A)
  * and smooth per-part Exploded CAD animation!
  */
-export function buildBambuBuildPreview(buildDef) {
+export function buildBambuBuildPreview(buildDef, fleetData = {}, propsData = {}) {
   const group = new THREE.Group();
   const entries = [];
   const meshes = buildDef.meshes || {};
+
+  // Show real already-printed mating hardware in soft translucent studio context so every fit is 100% clear!
+  if (buildDef.id === 'roommate_enclosure' && propsData?.roommate_head) {
+    const headGeo = decodePackedGeometry(propsData.roommate_head);
+    const headMesh = makeCelMesh(
+      headGeo,
+      { color: 0xfbf4e8, transparent: true, opacity: 0.48, emissive: 0xfbf4e8, emissiveIntensity: 0.14, rimStrength: 0.30 },
+      0.55
+    );
+    if (headMesh.material) headMesh.material.depthWrite = false;
+    headMesh.rotation.x = -Math.PI / 2;
+    headMesh.position.set(0, 0, 60);
+    group.add(headMesh);
+    entries.push({ mesh: headMesh, home: headMesh.position.clone(), dir: new THREE.Vector3(0, -14, 0) });
+  } else if (buildDef.id === 'amanita_walker' && fleetData?.p09_duckling) {
+    const p09 = fleetData.p09_duckling;
+    const ghostOpt = { color: 0xdfe7e2, transparent: true, opacity: 0.68, rimStrength: 0.22 };
+    if (p09.trunk) {
+      const tMesh = makeCelMesh(decodePackedGeometry(p09.trunk), ghostOpt, 0.52);
+      tMesh.rotation.x = Math.PI;
+      tMesh.position.set(0, 0, 132);
+      group.add(tMesh);
+      entries.push({ mesh: tMesh, home: tMesh.position.clone(), dir: new THREE.Vector3(0, 0, 6) });
+    }
+    for (const sy of [-1, 1]) {
+      if (p09.foot) {
+        const fMesh = makeCelMesh(decodePackedGeometry(p09.foot), ghostOpt, 0.52);
+        fMesh.position.set(8, sy * 35, 3.0);
+        group.add(fMesh);
+        entries.push({ mesh: fMesh, home: fMesh.position.clone(), dir: new THREE.Vector3(0, sy * 14, -8) });
+      }
+      if (p09.leg_link) {
+        const thigh = makeCelMesh(decodePackedGeometry(p09.leg_link), ghostOpt, 0.48);
+        thigh.rotation.y = Math.PI / 2;
+        thigh.position.set(0, sy * 35, 86);
+        group.add(thigh);
+        entries.push({ mesh: thigh, home: thigh.position.clone(), dir: new THREE.Vector3(0, sy * 16, 0) });
+        const shank = makeCelMesh(decodePackedGeometry(p09.leg_link), ghostOpt, 0.48);
+        shank.rotation.y = Math.PI / 2;
+        shank.position.set(2, sy * 35, 44);
+        group.add(shank);
+        entries.push({ mesh: shank, home: shank.position.clone(), dir: new THREE.Vector3(0, sy * 16, -4) });
+      }
+    }
+  } else if (buildDef.id === 'lamp_robot') {
+    // 4" Lazy-Susan steel bearing (102 x 102 x 9 mm) seated at exact z = 24.5..33.5 mm between base & turret!
+    const lsGeo = new THREE.BoxGeometry(102, 102, 8.6);
+    const lsMesh = makeCelMesh(lsGeo, { color: 0xb0bac6, rimStrength: 0.35 }, 0.55);
+    lsMesh.position.set(0, 0, 29.0);
+    group.add(lsMesh);
+    entries.push({ mesh: lsMesh, home: lsMesh.position.clone(), dir: new THREE.Vector3(0, 0, -10) });
+  }
 
   for (const item of buildDef.assembly || []) {
     const packed = meshes[item.part];

@@ -1,24 +1,35 @@
 {
   "project": "esp_drone_p10",
+  "version": "1.2.0",
   "all_pass": true,
   "checks": {
+    "brep_zero_interference": true,
     "tw_ratio_ge_2_0": true,
     "hover_rms_lt_9mm": true,
-    "lands_upright_lt_8deg": true,
+    "rejects_gust_lt_10deg": true,
+    "lands_upright_lt_5deg": true,
     "dead_motor_control_fails": true,
     "all_stls_print_clean": true
   },
+  "fit_check": {
+    "all_clear": true,
+    "checked_pairs": 10,
+    "clash_count": 0,
+    "clashes": []
+  },
   "nominal": {
-    "all_up_mass_g": 58.9,
-    "thrust_to_weight": 2.44,
-    "hover_rms_mm": 3.8,
+    "all_up_mass_g": 65.4,
+    "thrust_to_weight": 2.18,
+    "hover_rms_mm": 4.99,
+    "gust_max_tilt_deg": 0.0,
     "landing_tilt_deg": 0.0
   },
   "dead_motor_control": {
-    "all_up_mass_g": 58.9,
-    "thrust_to_weight": 2.44,
-    "hover_rms_mm": 472.86,
-    "landing_tilt_deg": 180.0
+    "all_up_mass_g": 65.4,
+    "thrust_to_weight": 2.18,
+    "hover_rms_mm": 469.13,
+    "gust_max_tilt_deg": 47.86,
+    "landing_tilt_deg": 0.0
   },
   "parts": [
     {
@@ -27,18 +38,41 @@
       "step": "step/frame_p10_s2.step",
       "filament": "PETG Translucent",
       "qty": 1,
-      "notes": "0.16 mm Optimal, 3 walls, 100% solid thin arms (~18-21 g). Print flat, ZERO supports!",
+      "notes": "0.16 mm Optimal, 2-3 walls, 100% solid thin arms (~15 g). T-ribbed arms + 70 mm prop ducts + wire-exit motor floors!",
       "size_mm": [
-        151.59,
-        151.59,
-        11.5
+        152.3,
+        152.3,
+        12.5
       ],
-      "mass_g_solid": 16.19,
-      "mass_g_est_printed": 13.8,
+      "mass_g_solid": 16.75,
+      "mass_g_est_printed": 14.7,
       "closed": true,
       "pieces": 1,
+      "overhang_mm2": 0.0,
       "fits_bambu_a1": true,
-      "stl_check_pass": true
+      "stl_check_pass": true,
+      "assembly_entries": [
+        {
+          "part": "frame_p10_s2",
+          "pos": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rot": [
+            -0.0,
+            0.0,
+            -0.0
+          ],
+          "explode": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "color": "#ff9f43",
+          "translucent": true
+        }
+      ]
     },
     {
       "name": "fc_damping_tray_tpu",
@@ -46,18 +80,41 @@
       "step": "step/fc_damping_tray_tpu.step",
       "filament": "TPU 95A",
       "qty": 1,
-      "notes": "Print in TPU 95A (15% gyroid). Isolates MPU-6050 gyro from 8520 brushed motor vibration!",
+      "notes": "Print flat in TPU 95A (15% gyroid). Vibration-isolates ESP32-S2 Mini (w/ USB-C slot) + MPU-6050 from motor buzz!",
       "size_mm": [
         39.0,
         30.0,
-        5.5
+        7.0
       ],
-      "mass_g_solid": 3.23,
-      "mass_g_est_printed": 2.3,
+      "mass_g_solid": 4.03,
+      "mass_g_est_printed": 2.9,
       "closed": true,
       "pieces": 1,
+      "overhang_mm2": 0.0,
       "fits_bambu_a1": true,
-      "stl_check_pass": true
+      "stl_check_pass": true,
+      "assembly_entries": [
+        {
+          "part": "fc_damping_tray_tpu",
+          "pos": [
+            0.0,
+            0.0,
+            6.65
+          ],
+          "rot": [
+            -0.0,
+            0.0,
+            -0.0
+          ],
+          "explode": [
+            0.0,
+            0.0,
+            34.0
+          ],
+          "color": "#393e4a",
+          "translucent": false
+        }
+      ]
     },
     {
       "name": "battery_cradle_tpu",
@@ -65,18 +122,41 @@
       "step": "step/battery_cradle_tpu.step",
       "filament": "TPU 95A",
       "qty": 1,
-      "notes": "Print flat in TPU 95A. Grips 1S 300 mAh BT2.0 pack tightly underneath center hub.",
+      "notes": "Print flat bottom-down in TPU 95A (open U-channel UP -> zero bridges!). Underslung elastic 1S 300 mAh BT2.0 sleeve.",
       "size_mm": [
-        36.0,
-        25.0,
-        11.0
+        38.0,
+        24.4,
+        10.1
       ],
-      "mass_g_solid": 4.25,
-      "mass_g_est_printed": 3.1,
+      "mass_g_solid": 3.28,
+      "mass_g_est_printed": 2.4,
       "closed": true,
       "pieces": 1,
+      "overhang_mm2": 0.0,
       "fits_bambu_a1": true,
-      "stl_check_pass": true
+      "stl_check_pass": true,
+      "assembly_entries": [
+        {
+          "part": "battery_cradle_tpu",
+          "pos": [
+            0.0,
+            0.0,
+            -10.4
+          ],
+          "rot": [
+            -0.0,
+            0.0,
+            -0.0
+          ],
+          "explode": [
+            0.0,
+            0.0,
+            -28.0
+          ],
+          "color": "#565f70",
+          "translucent": false
+        }
+      ]
     },
     {
       "name": "prop_bumper_tpu",
@@ -84,18 +164,101 @@
       "step": "step/prop_bumper_tpu.step",
       "filament": "TPU 95A",
       "qty": 4,
-      "notes": "Print 4x in TPU 95A for soft indoor wall bounces.",
+      "notes": "Print 4x in TPU 95A. Cushioned outer duct quadrant bumpers for safe indoor bounces.",
       "size_mm": [
-        38.6,
-        38.6,
-        8.0
+        39.2,
+        39.2,
+        6.2
       ],
-      "mass_g_solid": 1.64,
-      "mass_g_est_printed": 1.2,
+      "mass_g_solid": 1.25,
+      "mass_g_est_printed": 1.0,
       "closed": true,
       "pieces": 1,
+      "overhang_mm2": 0.0,
       "fits_bambu_a1": true,
-      "stl_check_pass": true
+      "stl_check_pass": true,
+      "assembly_entries": [
+        {
+          "part": "prop_bumper_tpu",
+          "pos": [
+            59.6,
+            59.6,
+            0.0
+          ],
+          "rot": [
+            -0.0,
+            0.0,
+            -0.0
+          ],
+          "explode": [
+            24.0,
+            24.0,
+            10.0
+          ],
+          "color": "#38b2ac",
+          "translucent": false
+        },
+        {
+          "part": "prop_bumper_tpu",
+          "pos": [
+            -59.6,
+            59.6,
+            0.0
+          ],
+          "rot": [
+            -0.0,
+            0.0,
+            1.5708
+          ],
+          "explode": [
+            -24.0,
+            24.0,
+            10.0
+          ],
+          "color": "#38b2ac",
+          "translucent": false
+        },
+        {
+          "part": "prop_bumper_tpu",
+          "pos": [
+            -59.6,
+            -59.6,
+            0.0
+          ],
+          "rot": [
+            -0.0,
+            0.0,
+            3.14159
+          ],
+          "explode": [
+            -24.0,
+            -24.0,
+            10.0
+          ],
+          "color": "#38b2ac",
+          "translucent": false
+        },
+        {
+          "part": "prop_bumper_tpu",
+          "pos": [
+            59.6,
+            -59.6,
+            0.0
+          ],
+          "rot": [
+            -0.0,
+            0.0,
+            -1.5708
+          ],
+          "explode": [
+            24.0,
+            -24.0,
+            10.0
+          ],
+          "color": "#38b2ac",
+          "translucent": false
+        }
+      ]
     },
     {
       "name": "coupon_8520_fit",
@@ -103,18 +266,20 @@
       "step": "step/coupon_8520_fit.step",
       "filament": "PETG Basic",
       "qty": 1,
-      "notes": "PRINT FIRST (~8 min)! Tests 8.40 / 8.50 / 8.60 / 8.70 mm bores on your real 8520 motors.",
+      "notes": "PRINT FIRST (~8 min)! Tests 8.40 / 8.50 / 8.60 / 8.70 mm split-pinch bores on your real 8520 motors.",
       "size_mm": [
-        54.0,
+        58.0,
         16.0,
         10.0
       ],
-      "mass_g_solid": 8.96,
-      "mass_g_est_printed": 6.5,
+      "mass_g_solid": 8.59,
+      "mass_g_est_printed": 6.4,
       "closed": true,
       "pieces": 1,
+      "overhang_mm2": 0.0,
       "fits_bambu_a1": true,
-      "stl_check_pass": true
+      "stl_check_pass": true,
+      "assembly_entries": []
     }
   ]
 }

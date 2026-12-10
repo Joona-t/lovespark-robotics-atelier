@@ -387,7 +387,7 @@ function mountSelectedRobot() {
   if (state.robotCollection === 'bambu' && builds.length) {
     const bdef = builds.find((b) => b.id === state.selectedBambuId) || builds[0];
     state.selectedBambuId = bdef.id;
-    activeRobotObj = buildBambuBuildPreview(bdef);
+    activeRobotObj = buildBambuBuildPreview(bdef, state.fleetData, state.propsData);
     robotStage.add(activeRobotObj.group);
     activeRobotObj.setExplode(state.robotExplode);
     return;
@@ -990,7 +990,7 @@ function renderRobotsUI(eyebrow, title, body, contextDock) {
     body.innerHTML = `
       ${switcherHtml}
       <div class="status-banner ok">
-        <strong>MuJoCo 4.1 &amp; stl_check PASS</strong> — ${bdef.sim_headline}
+        <strong>MuJoCo 4.1 · B-Rep 0-Clash · stl_check PASS</strong> — ${bdef.sim_headline}
       </div>
       <div class="section-box">
         <div class="section-label">${bdef.subtitle} · Zero Supports · 256 mm Bed</div>

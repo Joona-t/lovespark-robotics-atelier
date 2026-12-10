@@ -1,30 +1,29 @@
-<mujoco model="lovespark_esp_drone_p10">
+<mujoco model="lovespark_esp_drone_p10_v12">
   <compiler angle="radian" meshdir="stl" autolimits="true"/>
   <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81"/>
   <asset>
     <mesh name="frame" file="frame_p10_s2.stl" scale="0.001 0.001 0.001" inertia="exact"/>
   </asset>
   <worldbody>
-    <geom name="floor" type="plane" size="2 2 0.05" friction="0.9 0.01 0.001"/>
+    <geom name="floor" type="plane" size="3 3 0.05" friction="0.9 0.01 0.001"/>
     <body name="quad" pos="0 0 0.010">
       <freejoint name="root"/>
-      <geom name="frame_vis" type="mesh" mesh="frame" mass="0.0138" contype="0" conaffinity="0"/>
-      <geom name="payload" type="box" size="0.020 0.016 0.006" pos="0 0 0.006" mass="0.0431" contype="0" conaffinity="0"/>
-      <!-- 4 landing skids beneath motor pods so landing contact is exact and upright -->
-      <geom name="skid_fl" type="sphere" size="0.005" pos="-0.040  0.040 0.005" mass="0.0005"/>
-      <geom name="skid_fr" type="sphere" size="0.005" pos=" 0.040  0.040 0.005" mass="0.0005"/>
-      <geom name="skid_bl" type="sphere" size="0.005" pos="-0.040 -0.040 0.005" mass="0.0005"/>
-      <geom name="skid_br" type="sphere" size="0.005" pos=" 0.040 -0.040 0.005" mass="0.0005"/>
-      <site name="m_fl" pos="-0.040  0.040 0.010"/>
-      <site name="m_fr" pos=" 0.040  0.040 0.010"/>
-      <site name="m_bl" pos="-0.040 -0.040 0.010"/>
-      <site name="m_br" pos=" 0.040 -0.040 0.010"/>
+      <geom name="frame_vis" type="mesh" mesh="frame" mass="0.0147" contype="0" conaffinity="0"/>
+      <geom name="payload" type="box" size="0.020 0.016 0.008" pos="0 0 0.004" mass="0.0499" contype="0" conaffinity="0"/>
+      <geom name="skid_fl" type="sphere" size="0.005" pos=" 0.040  0.040 0.005" mass="0.0002"/>
+      <geom name="skid_fr" type="sphere" size="0.005" pos=" 0.040 -0.040 0.005" mass="0.0002"/>
+      <geom name="skid_rl" type="sphere" size="0.005" pos="-0.040  0.040 0.005" mass="0.0002"/>
+      <geom name="skid_rr" type="sphere" size="0.005" pos="-0.040 -0.040 0.005" mass="0.0002"/>
+      <site name="m_fl" pos=" 0.040  0.040 0.012"/>
+      <site name="m_fr" pos=" 0.040 -0.040 0.012"/>
+      <site name="m_rl" pos="-0.040  0.040 0.012"/>
+      <site name="m_rr" pos="-0.040 -0.040 0.012"/>
     </body>
   </worldbody>
   <actuator>
-    <motor name="t_fl" site="m_fl" gear="0 0 1 0 0  0.012" ctrlrange="0 0.3532"/>
-    <motor name="t_fr" site="m_fr" gear="0 0 1 0 0 -0.012" ctrlrange="0 0.3532"/>
-    <motor name="t_bl" site="m_bl" gear="0 0 1 0 0 -0.012" ctrlrange="0 0.3532"/>
-    <motor name="t_br" site="m_br" gear="0 0 1 0 0  0.012" ctrlrange="0 0.3532"/>
+    <motor name="t_fl" site="m_fl" gear="0 0 1 0 0  0.006" ctrlrange="0 0.3500"/>
+    <motor name="t_fr" site="m_fr" gear="0 0 1 0 0 -0.006" ctrlrange="0 0.3500"/>
+    <motor name="t_rl" site="m_rl" gear="0 0 1 0 0 -0.006" ctrlrange="0 0.3500"/>
+    <motor name="t_rr" site="m_rr" gear="0 0 1 0 0  0.006" ctrlrange="0 0.3500"/>
   </actuator>
 </mujoco>

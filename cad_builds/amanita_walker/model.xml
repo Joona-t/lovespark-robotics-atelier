@@ -1,21 +1,57 @@
-<mujoco model="lovespark_amanita_walker">
+<mujoco model="lovespark_amanita_walker_v12">
   <compiler angle="radian" meshdir="stl" autolimits="true"/>
   <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81"/>
   <asset>
-    <mesh name="cap" file="amanita_cap.stl" scale="0.001 0.001 0.001" inertia="exact"/>
-    <mesh name="collar" file="amanita_gills_collar.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cap" file="amanita_cap.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="collar" file="amanita_gills_collar.stl" scale="0.001 0.001 0.001"/>
   </asset>
   <worldbody>
-    <geom name="floor" type="plane" size="2 2 0.05" friction="1.0 0.01 0.001"/>
-    <body name="biped" pos="0 0 0.002">
+    <geom name="floor" type="plane" size="3 3 0.05" friction="0.95 0.01 0.001"/>
+    <body name="trunk" pos="0 0 0.145">
       <freejoint name="root"/>
-      <!-- Single-stance TPU-soled support foot (38 mm wide) testing real mid-stride balance under lateral push! -->
-      <geom name="foot_stance" type="box" size="0.031 0.019 0.004" pos="0 0 0.004" mass="0.030" friction="1.0 0.01 0.001"/>
-      <!-- Biped legs + trunk (P09/P11 294 g base platform) -->
-      <geom name="trunk" type="box" size="0.028 0.036 0.052" pos="0 0 0.060" mass="0.264" contype="0" conaffinity="0"/>
-      <!-- Real imported Amanita cap + gills collar -->
-      <geom name="collar_vis" type="mesh" mesh="collar" pos="0 0 0.115" mass="0.0087" contype="0" conaffinity="0"/>
-      <geom name="cap_vis" type="mesh" mesh="cap" pos="0 0 0.118" mass="0.0172" contype="0" conaffinity="0"/>
+      <geom name="trunk_core" type="box" size="0.032 0.051 0.015" pos="0 0 0" mass="0.140" contype="0" conaffinity="0"/>
+      <geom name="collar_g" type="cylinder" size="0.052 0.004" pos="0 0 0.020" mass="0.0110" contype="0" conaffinity="0"/>
+      <geom name="cap_g" type="cylinder" size="0.048 0.025" pos="0 0 0.048" mass="0.0183" contype="0" conaffinity="0"/>
+
+      <!-- Left Leg (HIP_Y = +35 mm, LINK = 60 mm, XL330 servos) -->
+      <body name="l_thigh" pos="0 0.035 -0.015">
+        <joint name="l_hip_roll" type="hinge" axis="1 0 0" range="-0.45 0.45" damping="0.04"/>
+        <joint name="l_hip_pitch" type="hinge" axis="0 1 0" range="-0.8 0.8" damping="0.04"/>
+        <geom type="capsule" fromto="0 0 0 0 0 -0.060" size="0.010" mass="0.042" contype="0" conaffinity="0"/>
+        <body name="l_shank" pos="0 0 -0.060">
+          <joint name="l_knee" type="hinge" axis="0 1 0" range="-0.8 0.8" damping="0.04"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -0.060" size="0.009" mass="0.038" contype="0" conaffinity="0"/>
+          <body name="l_foot" pos="0 0 -0.060">
+            <joint name="l_ankle" type="hinge" axis="0 1 0" range="-0.6 0.6" damping="0.03"/>
+            <geom name="l_boot" type="box" size="0.042 0.024 0.004" pos="0.008 0 -0.006" mass="0.0281" priority="1" friction="1.05 0.01 0.001"/>
+          </body>
+        </body>
+      </body>
+
+      <!-- Right Leg (HIP_Y = -35 mm) -->
+      <body name="r_thigh" pos="0 -0.035 -0.015">
+        <joint name="r_hip_roll" type="hinge" axis="1 0 0" range="-0.45 0.45" damping="0.04"/>
+        <joint name="r_hip_pitch" type="hinge" axis="0 1 0" range="-0.8 0.8" damping="0.04"/>
+        <geom type="capsule" fromto="0 0 0 0 0 -0.060" size="0.010" mass="0.042" contype="0" conaffinity="0"/>
+        <body name="r_shank" pos="0 0 -0.060">
+          <joint name="r_knee" type="hinge" axis="0 1 0" range="-0.8 0.8" damping="0.04"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -0.060" size="0.009" mass="0.038" contype="0" conaffinity="0"/>
+          <body name="r_foot" pos="0 0 -0.060">
+            <joint name="r_ankle" type="hinge" axis="0 1 0" range="-0.6 0.6" damping="0.03"/>
+            <geom name="r_boot" type="box" size="0.042 0.024 0.004" pos="0.008 0 -0.006" mass="0.0281" priority="1" friction="1.05 0.01 0.001"/>
+          </body>
+        </body>
+      </body>
     </body>
   </worldbody>
+  <actuator>
+    <position name="a_lhr" joint="l_hip_roll"  kp="4.0" forcerange="-0.52 0.52"/>
+    <position name="a_lhp" joint="l_hip_pitch" kp="4.0" forcerange="-0.52 0.52"/>
+    <position name="a_lk"  joint="l_knee"      kp="4.0" forcerange="-0.52 0.52"/>
+    <position name="a_la"  joint="l_ankle"     kp="3.0" forcerange="-0.52 0.52"/>
+    <position name="a_rhr" joint="r_hip_roll"  kp="4.0" forcerange="-0.52 0.52"/>
+    <position name="a_rhp" joint="r_hip_pitch" kp="4.0" forcerange="-0.52 0.52"/>
+    <position name="a_rk"  joint="r_knee"      kp="4.0" forcerange="-0.52 0.52"/>
+    <position name="a_ra"  joint="r_ankle"     kp="3.0" forcerange="-0.52 0.52"/>
+  </actuator>
 </mujoco>
