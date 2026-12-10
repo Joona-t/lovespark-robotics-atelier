@@ -1,0 +1,230 @@
+/**
+ * Real 1-of-1 Digital Twin Builder for Joona's Ball & Beam (P01) + Robot Lab Fleet (P02-P10).
+ *
+ * Uses the exact packed CAD STLs exported by tools/import_robot_lab.py with welded smooth normals:
+ * - beam_v3_post.stl (post stop) AND beam_v2_printed_wall.stl (wall stop — reproduces BENCHMARK Run 1!)
+ * - stand.stl (dovetail stand v3) + servo_wall.stl (sliding vernier servo wall — BENCHMARK Run 2!)
+ * - Miuzei MS18 micro servo + HC-SR04 ultrasonic sensor with acoustic ray-cone visualization
+ * - 40 mm orange TPU honeycomb ball with realistic rolling spin
+ */
+import * as THREE from '../../public/vendor/three.bundle.js';
+import { makeCelMesh, decodePackedGeometry, createCelMaterial } from '../render/celShader.js';
+
+export function buildBallBeamTwin(twinData, registerPin) {
+  const root = new THREE.Group();
+  // Position neatly on the rear-center half of the ESD cutting mat behind the breadboard!
+  root.position.set(16, 48, 0);
+
+  // ---- 1. Stand v3 (Warm Cream PETG) ----
+  const standGeo = decodePackedGeometry(twinData.meshes.stand_v3);
+  const standMesh = makeCelMesh(standGeo, { color: 0xf7f1e5, rimStrength: 0.22 }, 0.7);
+  root.add(standMesh);
+
+  // ---- 2. Vernier Sliding Servo Wall (BENCHMARK.md Run 2!) ----
+  const wallGroup = new THREE.Group();
+  root.add(wallGroup);
+  const wallGeo = decodePackedGeometry(twinData.meshes.servo_wall);
+  const wallMesh = makeCelMesh(wallGeo, { color: 0xf2e8d8, rimStrength: 0.22 }, 0.65);
+  wallGroup.add(wallMesh);
+
+  // ---- 3. Miuzei MS18 Micro Servo mounted in the sliding wall ----
+  const servoGroup = new THREE.Group();
+  const [sx, sy, sz] = twinData.physics.servo_pos;
+  servoGroup.position.set(sx, sy, sz);
+  wallGroup.add(servoGroup);
+
+  const servoBody = makeCelMesh(new THREE.BoxGeometry(22.5, 12.2, 22.8), { color: 0x2665b8, rimStrength: 0.28 }, 0.55);
+  servoGroup.add(servoBody);
+  const servoHorn = makeCelMesh(new THREE.BoxGeometry(5.5, 2.6, 17), { color: 0xf9f5eb }, 0.4);
+  servoHorn.position.set(0, 12.5, 5.5);
+  servoGroup.add(servoHorn);
+
+  // Register servo wire endpoints on the MS18 lead bundle!
+  if (registerPin) {
+    registerPin('servo', 'GND', servoGroup, new THREE.Vector3(-4, -8, -8), 'MS18 Servo Brown (GND)', 'GND', true);
+    registerPin('servo', '5V', servoGroup, new THREE.Vector3(0, -8, -8), 'MS18 Servo Red (5V)', '5V', true);
+    registerPin('servo', 'SIG', servoGroup, new THREE.Vector3(4, -8, -8), 'MS18 Servo Orange (PWM)', 'pwm', true);
+  }
+
+  // ---- 4. Tilting Beam Pivot Group (axis [0, 1, 0] at z = 50 mm) ----
+  const pivotGroup = new THREE.Group();
+  const [px, py, pz] = twinData.physics.pivot_pos;
+  pivotGroup.position.set(px, py, pz);
+  root.add(pivotGroup);
+
+  const beamV3Mesh = makeCelMesh(
+    decodePackedGeometry(twinData.meshes.beam_v3_post),
+    { color: 0xf48ab8, rimStrength: 0.30 }, // Signature LoveSpark Sakura Pink PETG!
+    0.72
+  );
+  pivotGroup.add(beamV3Mesh);
+
+  let beamV2Mesh = null;
+  if (twinData.meshes.beam_v2_wall) {
+    beamV2Mesh = makeCelMesh(
+      decodePackedGeometry(twinData.meshes.beam_v2_wall),
+      { color: 0xe68496, rimStrength: 0.28 },
+      0.72
+    );
+    beamV2Mesh.visible = false;
+    pivotGroup.add(beamV2Mesh);
+  }
+
+  // ---- 5. HC-SR04 Ultrasonic Sensor mounted at Beam Right End ----
+  const sonarGroup = new THREE.Group();
+  const [hx, hy, hz] = twinData.physics.sonar_site;
+  sonarGroup.position.set(hx + 2.0, hy, hz);
+  pivotGroup.add(sonarGroup);
+
+  const sonarPcb = makeCelMesh(new THREE.BoxGeometry(2.2, 45, 20), { color: 0x1d56a8 }, 0.5);
+  sonarGroup.add(sonarPcb);
+  for (const ey of [-13, 13]) {
+    const can = makeCelMesh(new THREE.CylinderGeometry(8.0, 8.0, 11, 20), { color: 0xd2d7de, rimStrength: 0.32 }, 0.45);
+    can.rotation.z = Math.PI / 2;
+    can.position.set(-6.0, ey, 0);
+    sonarGroup.add(can);
+    const grille = new THREE.Mesh(
+      new THREE.CylinderGeometry(6.4, 6.4, 0.5, 16),
+      new THREE.MeshBasicMaterial({ color: 0x2a2f3a })
+    );
+    grille.rotation.z = Math.PI / 2;
+    grille.position.set(-11.6, ey, 0);
+    sonarGroup.add(grille);
+  }
+
+  // HC-SR04 4-pin header (VCC, TRIG, ECHO, GND)
+  if (registerPin) {
+    registerPin('sonar', 'VCC', sonarGroup, new THREE.Vector3(0, 4.5, -14), 'HC-SR04 VCC (5V)', '5V', true);
+    registerPin('sonar', 'TRIG', sonarGroup, new THREE.Vector3(0, 1.5, -14), 'HC-SR04 TRIG', 'sig', true);
+    registerPin('sonar', 'ECHO', sonarGroup, new THREE.Vector3(0, -1.5, -14), 'HC-SR04 ECHO (5V!)', '3V3', true);
+    registerPin('sonar', 'GND', sonarGroup, new THREE.Vector3(0, -4.5, -14), 'HC-SR04 GND', 'GND', true);
+  }
+
+  // Acoustic Ultrasonic Cone visualization (teal = clean ball lock, red = blinded by v2 wall or backwards!)
+  const coneGeo = new THREE.ConeGeometry(13, 1, 16, 1, true);
+  coneGeo.rotateZ(-Math.PI / 2); // points along -X
+  coneGeo.translate(-0.5, 0, 0);
+  const coneMat = new THREE.MeshBasicMaterial({
+    color: 0x38d9a9,
+    transparent: true,
+    opacity: 0.24,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  const sonarCone = new THREE.Mesh(coneGeo, coneMat);
+  sonarCone.position.set(-11, 0, 0);
+  sonarGroup.add(sonarCone);
+
+  // ---- 6. 40 mm Orange TPU Honeycomb Ball (with subtle equator band!) ----
+  const ballGroup = new THREE.Group();
+  const ballZ = twinData.extras?.BALL_Z ?? 24.33;
+  ballGroup.position.set(-45, 0, ballZ);
+  pivotGroup.add(ballGroup);
+
+  const ballMesh = makeCelMesh(new THREE.SphereGeometry(20, 28, 20), { color: 0xff9436, rimStrength: 0.34 }, 0.72);
+  ballGroup.add(ballMesh);
+  // Signature 3 mm equator band (honoring Joona's 2026-11-13 decision: "Ball keeps the equator band")
+  const band = new THREE.Mesh(
+    new THREE.TorusGeometry(19.9, 1.4, 8, 32),
+    createCelMaterial({ color: 0xffd07a, rimStrength: 0.2 })
+  );
+  ballGroup.add(band);
+
+  // Target setpoint marker ring floating gently above the beam channel!
+  const targetMarker = makeCelMesh(
+    new THREE.ConeGeometry(4.5, 9, 12),
+    { color: 0x38d9a9, emissive: 0x16a078, emissiveIntensity: 0.4 },
+    0.45
+  );
+  targetMarker.rotation.x = -Math.PI / 2;
+  targetMarker.position.set(0, 0, ballZ + 28);
+  pivotGroup.add(targetMarker);
+
+  return {
+    root,
+    pivotGroup,
+    wallGroup,
+    sonarGroup,
+    applySimState(sim) {
+      // Beam tilt (Three.js rotateY matches MuJoCo hinge axis [0,1,0])
+      pivotGroup.rotation.y = sim.tilt;
+      servoHorn.rotation.y = sim.tilt;
+
+      // Ball position + accurate rolling spin angle
+      ballGroup.position.x = sim.ballX;
+      ballGroup.rotation.y = sim.ballX / 20.0;
+
+      // Setpoint arrow
+      targetMarker.position.x = sim.setpointMm;
+
+      // BENCHMARK.md hardware variants
+      if (beamV2Mesh) {
+        beamV3Mesh.visible = sim.beamVariant === 'v3_post';
+        beamV2Mesh.visible = sim.beamVariant === 'v2_wall';
+      }
+      wallGroup.position.y = sim.wallSlideMm;
+      sonarGroup.rotation.z = sim.sensorFacing === 'outward' ? Math.PI : 0;
+
+      // Ultrasonic acoustic cone feedback
+      const blinded = sim.sensorFacing === 'outward' || sim.beamVariant === 'v2_wall';
+      coneMat.color.setHex(blinded ? 0xff4d4f : 0x38d9a9);
+      coneMat.opacity = sim.powered ? (blinded ? 0.34 : 0.22) : 0.06;
+      const dist = sim.sensorFacing === 'outward' ? 60 : sim.beamVariant === 'v2_wall' ? 19 : Math.max(18, sim.rawSonarDistMm);
+      sonarCone.scale.set(dist, 1, 1);
+    },
+  };
+}
+
+/**
+ * Build any of Joona's imported Robot Lab CAD assemblies (P02-P10 or Roommate)
+ * for the Robots Gallery with an interactive Exploded View slider (0..1)!
+ */
+export function buildRobotFleetPreview(robotDef, fleetData, propsData) {
+  const group = new THREE.Group();
+  const entries = [];
+  const palette = [0xf48ab8, 0xf7f1e5, 0x38b2ac, 0xff9436, 0x7c8cf8, 0xf6c343];
+
+  if (robotDef.sourceType === 'prop' && propsData[robotDef.propKey]) {
+    const geo = decodePackedGeometry(propsData[robotDef.propKey]);
+    const mesh = makeCelMesh(geo, { color: 0xf7f1e5, rimStrength: 0.28 }, 0.75);
+    const home = new THREE.Vector3(0, 0, 0);
+    group.add(mesh);
+    entries.push({ mesh, home, dir: new THREE.Vector3(0, 0, 28) });
+  } else if (robotDef.sourceType === 'fleet' && fleetData[robotDef.id]) {
+    const parts = fleetData[robotDef.id];
+    const keys = Object.keys(parts);
+    keys.forEach((key, idx) => {
+      const geo = decodePackedGeometry(parts[key]);
+      const col = key.includes('stand') || key.includes('base') || key.includes('deck') ? 0xf7f1e5 : palette[idx % palette.length];
+      const mesh = makeCelMesh(geo, { color: col, rimStrength: 0.30 }, 0.7);
+      const pos = robotDef.layout?.[key] || [0, 0, idx * 28];
+      const home = new THREE.Vector3(pos[0], pos[1], pos[2]);
+      mesh.position.copy(home);
+      group.add(mesh);
+      // Clean radial + vertical explode vector per part
+      const angle = (idx / Math.max(1, keys.length)) * Math.PI * 2;
+      const dir = new THREE.Vector3(Math.cos(angle) * 24, Math.sin(angle) * 24, 18 + idx * 14);
+      entries.push({ mesh, home, dir });
+    });
+  }
+
+  // Normalize scale onto the cutting mat hero stage
+  const box = new THREE.Box3().setFromObject(group);
+  const size = new THREE.Vector3();
+  const center = new THREE.Vector3();
+  box.getSize(size);
+  box.getCenter(center);
+  const maxDim = Math.max(size.x, size.y, size.z, 1);
+  const scale = 135 / maxDim;
+  group.scale.setScalar(scale);
+  group.position.set(-center.x * scale, -center.y * scale, -box.min.z * scale + 2);
+
+  return {
+    group,
+    setExplode(amount) {
+      for (const e of entries) {
+        e.mesh.position.copy(e.home).addScaledVector(e.dir, amount);
+      }
+    },
+  };
+}

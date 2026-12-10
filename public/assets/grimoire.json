@@ -1,0 +1,213 @@
+{
+  "units": [
+    {
+      "id": "r1",
+      "title": "Configuration Space & Rigid-Body Motions \u2014 SO(3), SE(3)",
+      "summary": "Rigid-body configuration is captured by the matrix Lie groups SO(3) and SE(3), generated from their Lie algebras so(3) and se(3) via the matrix exponential (Rodrigues' formula and the screw/twist map), with the adjoint translating velocities between frames.",
+      "motivation": "Joona, this is the unit where your physics finally pays off: rotating frames become SO(3), F=ma on a floating body becomes the SE(3) equations of motion, and \"where is the gripper?\" becomes a single 4\u00d74 matrix. Every robotics stack you'll touch \u2014 MuJoCo, Isaac Gym, GTSAM, a PPO policy controlling a quadruped \u2014 speaks SE(3) internally. Master the exponential map here and you've learned the alphabet of on-manifold optimization, state estimation, and trajectory planning all at once.",
+      "key_concepts": [
+        "Degrees of freedom & configuration space",
+        "SO(3): rotation matrices as a Lie group",
+        "so(3): skew-symmetric matrices = angular velocity",
+        "Exponential map & Rodrigues' formula",
+        "SE(3) & homogeneous transforms"
+      ],
+      "sections": [
+        "Degrees of Freedom & Configuration Space",
+        "SO(3): Rotation Matrices as a Lie Group",
+        "so(3): Skew-Symmetric Matrices & Angular Velocity",
+        "The Exponential Map & Rodrigues' Formula",
+        "SE(3) & Homogeneous Transforms",
+        "Twists & the Screw Interpretation"
+      ]
+    },
+    {
+      "id": "r2",
+      "title": "Forward Kinematics \u2014 DH & Product of Exponentials",
+      "summary": "Forward kinematics maps joint variables \u03b8 to the end-effector's SE(3) pose T(\u03b8), computed either via the Denavit\u2013Hartenberg convention or\u2014more cleanly\u2014the Product of Exponentials built from screw axes and the home configuration M.",
+      "motivation": "This is where your physics pays off: rotating frames become SE(3), and the rigid-body kinematics you derived turn into the exact \"where is my hand?\" function every robot needs. Forward kinematics is the deterministic render step that a learned RL policy (PPO in MuJoCo or Isaac Gym) and a model-based controller both compose with\u2014and because it's differentiable, gradients flow straight through the kinematic chain. Master T(\u03b8) now and the Jacobian, dynamics, and SLAM you build next all click into place.",
+      "key_concepts": [
+        "End-effector pose T(\u03b8) \u2208 SE(3)",
+        "Denavit\u2013Hartenberg parameters (a, \u03b1, d, \u03b8)",
+        "Screw axis / twist S = (\u03c9, v)",
+        "Matrix exponential e^{[S]\u03b8}",
+        "Rodrigues' formula"
+      ],
+      "sections": [
+        "The End-Effector Pose T(\u03b8) in SE(3)",
+        "The Denavit\u2013Hartenberg Convention",
+        "Screw Axes, Twists, and the Matrix Exponential",
+        "Product of Exponentials \u2014 Space Form & Home Configuration M",
+        "Product of Exponentials \u2014 Body Form",
+        "Differentiable Forward Kinematics & the Jacobian"
+      ]
+    },
+    {
+      "id": "r3",
+      "title": "Velocity Kinematics & the Jacobian",
+      "summary": "The manipulator Jacobian J(\u03b8) is the configuration-dependent linear map from joint velocities to end-effector twist that governs differential control, singularities, manipulability, and force/torque duality.",
+      "motivation": "Forward kinematics told you where the hand is; the Jacobian tells you how it *moves*, and that derivative is the beating heart of robot control and learning. Every resolved-rate controller, every inverse-kinematics solver, every differentiable simulator you'll touch in MuJoCo, Isaac Gym, or a PPO policy is leaning on J \u2014 and its singularities are exactly where your linearization (and your gradients) blow up. Master this and you own the local linear model that connects F=ma dynamics, SE(3) rigid-body motion, and the gradient-based optimization that powers modern RL and trajectory optimization for robots and spacecraft.",
+      "key_concepts": [
+        "Manipulator Jacobian J(\u03b8): joint velocities \u2192 end-effector twist",
+        "Space Jacobian vs body Jacobian",
+        "Geometric vs analytic Jacobian",
+        "Kinematic singularities = rank loss of J",
+        "Manipulability ellipsoid from the SVD of J"
+      ],
+      "sections": [
+        "The Jacobian J(\u03b8): differentiating forward kinematics",
+        "Space vs body Jacobian: where you express the twist",
+        "Geometric vs analytic Jacobian",
+        "Kinematic singularities: rank loss of J",
+        "Manipulability ellipsoid: the SVD of J",
+        "Force/torque duality (\u03c4 = J\u1d40F) and resolved-rate control"
+      ]
+    },
+    {
+      "id": "r4",
+      "title": "Inverse Kinematics",
+      "summary": "Inverse kinematics maps a desired end-effector pose to joint angles \u2014 solved in closed form for simple arms, and otherwise by a damped, null-space-aware Newton\u2013Raphson loop on the Jacobian that is, in fact, just Gauss\u2013Newton optimization.",
+      "motivation": "Forward kinematics was the easy direction; the world hands you a target pose and demands the joint angles \u2014 that inversion is where robotics gets hard and interesting. This is the exact same optimization machinery you'll reuse everywhere downstream: the IK loop \u03b8\u2190\u03b8+J\u2020e is one Gauss\u2013Newton step, damping turns it into Levenberg\u2013Marquardt, and that's literally how bundle adjustment in SLAM and trajectory optimization for a Mars rover converge. Master IK and you've quietly mastered the numerical core of RL action models, SE(3) estimation, and every gradient-following controller you'll ever write.",
+      "key_concepts": [
+        "Analytic (closed-form) IK and multiple solutions",
+        "Newton\u2013Raphson IK on the Jacobian",
+        "Moore\u2013Penrose pseudoinverse J\u2020",
+        "Damped least squares (Levenberg\u2013Marquardt)",
+        "Singularities & Yoshikawa manipulability"
+      ],
+      "sections": [
+        "Analytic IK: Closed Form and Multiple Solutions",
+        "Body-Twist Error on SE(3): The Right Way to Subtract Poses",
+        "Newton\u2013Raphson IK and the Moore\u2013Penrose Pseudoinverse",
+        "Singularities, Manipulability, and the Condition Number",
+        "Damped Least Squares and Null-Space Projection"
+      ]
+    },
+    {
+      "id": "r5",
+      "title": "Robot Dynamics \u2014 Lagrangian & Newton\u2013Euler",
+      "summary": "Robot dynamics compresses an entire manipulator into the single matrix equation M(q)q\u0308 + C(q,q\u0307)q\u0307 + g(q) = \u03c4, derivable either from the Lagrangian (energy) or by recursive Newton\u2013Euler (forces), and inverted at runtime to step physics or compute control torques.",
+      "motivation": "This is the payoff of every physics unit you have done: F=ma becomes the manipulator equation, rotating frames become SE(3) body twists, and least action becomes the Euler\u2013Lagrange machine that spits out a robot's equations of motion. When you write a PPO policy in Isaac Gym or MuJoCo, the simulator is solving q\u0308 = M\u207b\u00b9(\u03c4 \u2212 Cq\u0307 \u2212 g) thousands of times per second \u2014 this unit is literally the inner loop your RL agent acts inside. Master it and you understand the substrate of robotics, sim-to-real, and embodied AI you are building toward.",
+      "key_concepts": [
+        "Euler\u2013Lagrange equations",
+        "Manipulator equation M q\u0308 + C q\u0307 + g = \u03c4",
+        "Mass/inertia matrix M(q) (symmetric, positive-definite)",
+        "Coriolis & centrifugal via Christoffel symbols",
+        "Gravity torque g(q) = \u2202V/\u2202q"
+      ],
+      "sections": [
+        "Euler\u2013Lagrange: Energy Becomes Equations of Motion",
+        "The Manipulator Equation and the Mass Matrix M(q)",
+        "Coriolis & Centrifugal Forces: The Christoffel Construction",
+        "Gravity Torque g(q), Forward vs Inverse Dynamics",
+        "Recursive Newton\u2013Euler: The O(n) Algorithm",
+        "Energy, Passivity, and the Skew-Symmetry of \u1e40 \u2212 2C"
+      ]
+    },
+    {
+      "id": "r6",
+      "title": "Trajectory Generation & Motion Planning",
+      "summary": "How a robot turns a geometric path into smooth, timed, collision-free motion \u2014 decoupling shape from timing with polynomial and trapezoidal time-scalings, then finding the path itself in configuration space with graph search (Dijkstra, A*) and sampling planners (RRT, RRT*, PRM).",
+      "motivation": "This is the payoff of all the physics: rotating frames became SE(3), F=ma became manipulator dynamics, and least action becomes trajectory optimization. Every RL policy you train in MuJoCo or Isaac Gym either replaces this classical stack or stands on top of it \u2014 A*/RRT finds a collision-free path, time-scaling makes it a trajectory, and trajectory optimization (CHOMP/iLQR) is just least action with obstacles. Master this and you understand exactly what your learned controllers are competing against, and where the geometry of planning meets the geometry of space.",
+      "key_concepts": [
+        "Path vs trajectory: \u03b8(s) decoupled from s(t)",
+        "Cubic & quintic time-scaling",
+        "Trapezoidal velocity profiles",
+        "Configuration space and C-obstacles",
+        "Dijkstra & A* with admissible heuristics"
+      ],
+      "sections": [
+        "Path vs Trajectory: Decoupling Shape from Timing",
+        "Cubic & Quintic Polynomial Time-Scaling",
+        "Trapezoidal Velocity Profiles",
+        "Configuration Space & C-Obstacles",
+        "Graph Search: Dijkstra & A* with Admissible Heuristics",
+        "Sampling Planners: RRT, RRT*, PRM \u2014 Completeness vs Optimality"
+      ]
+    },
+    {
+      "id": "r7",
+      "title": "Feedback Control \u2014 PID, Computed-Torque & Impedance",
+      "summary": "Feedback control closes the loop on tracking error: PID reacts to it, computed-torque cancels the manipulator dynamics so the error obeys a linear ODE, and impedance control trades position-perfection for safe contact \u2014 all certified by Lyapunov stability.",
+      "motivation": "This is where every physics derivation you've done finally drives a motor: the M, C, g you built from F=ma and Lagrange become the feedforward a controller computes every millisecond. PID and impedance are the low-level layer underneath any RL policy you'll train in MuJoCo or Isaac Gym \u2014 the policy outputs targets, the controller makes a real arm hit them safely. And sim2real, the wall every RL-for-robots project hits, is mostly a controls problem in disguise.",
+      "key_concepts": [
+        "Tracking error dynamics",
+        "Lyapunov stability",
+        "PID and steady-state error",
+        "Computed-torque / feedback linearization",
+        "Manipulator dynamics M, C, g in control"
+      ],
+      "sections": [
+        "Error Dynamics & Lyapunov Stability",
+        "PID Control & Steady-State Error",
+        "Computed-Torque Control & Feedback Linearization",
+        "Trajectory Tracking: Feedforward + Feedback",
+        "Impedance & Compliance Control",
+        "Critical Damping, Gain Selection & Sim2Real"
+      ]
+    },
+    {
+      "id": "r8",
+      "title": "State Estimation & SLAM",
+      "summary": "Probabilistic state estimation fuses noisy motion and sensor data into a belief over robot pose and map through the Bayes-filter predict-correct recursion, instantiated as the Kalman/Extended Kalman filter, the particle filter, and factor-graph SLAM.",
+      "motivation": "Every robot you will build \u2014 a MuJoCo-trained policy crossing the sim2real gap, a SLAM rig mapping a warehouse, a spacecraft estimating attitude from star trackers and gyros \u2014 must continuously answer one question: where am I and what is around me, given only noisy measurements? This unit is the Bayesian backbone of perception, and it pays off the physics you already know \u2014 the same F=ma dynamics the simulator integrates become the prediction model of a Kalman filter, and factor-graph SLAM turns out to be the same nonlinear least-squares machine as inverse kinematics and neural-network training.",
+      "key_concepts": [
+        "Bayes filter recursion (predict + correct)",
+        "Markov assumption and the belief bel(x)",
+        "Kalman filter as the linear-Gaussian Bayes filter",
+        "Extended Kalman Filter via Jacobian linearization",
+        "Particle filter (sequential Monte Carlo + resampling)"
+      ],
+      "sections": [
+        "The Bayes Filter: Predict and Correct",
+        "The Kalman Filter: Bayes in Linear-Gaussian Form",
+        "The Extended Kalman Filter: Linearizing the Nonlinear",
+        "The Particle Filter: When Gaussians Aren't Enough",
+        "Sensor Fusion, Innovation, and EKF-SLAM",
+        "Factor-Graph SLAM: Nonlinear Least Squares"
+      ]
+    },
+    {
+      "id": "r9",
+      "title": "Reinforcement Learning for Robotics",
+      "summary": "Reinforcement learning casts robot control as maximizing expected return over a Markov decision process, where policy-gradient methods (REINFORCE, actor-critic, PPO) learn torque policies in a physics simulator that transfer to hardware via domain randomization and imitation learning.",
+      "motivation": "This is where all the physics pays off, Joona: the simulator's transition function is literally one semi-implicit-Euler step of the manipulator equation M(q)q\u0308+Cq\u0307+g=\u03c4 you already derived, and RL turns that simulator into a training ground for control. Master this and you hold the core loop behind every modern legged robot, dexterous hand, and spacecraft attitude controller \u2014 the exact frontier you're building toward in AI/ML, RL, and space robotics.",
+      "key_concepts": [
+        "Markov decision process (S, A, P, R, \u03b3)",
+        "Return and discounting",
+        "Value functions V^\u03c0 and Q^\u03c0",
+        "Bellman equation & optimality",
+        "Policy-gradient theorem / REINFORCE"
+      ],
+      "sections": [
+        "The Markov Decision Process: control as optimization",
+        "Value functions and the Bellman equation",
+        "The policy-gradient theorem and REINFORCE",
+        "Actor-critic and the advantage function",
+        "PPO: the clipped surrogate objective",
+        "Model-free vs model-based, sim2real, and imitation learning"
+      ]
+    },
+    {
+      "id": "r10",
+      "title": "Robot Perception \u2014 Cameras, Vision & LiDAR",
+      "summary": "How a robot turns photons and laser returns into metric 3D geometry \u2014 pinhole projection, calibration, stereo and epipolar depth, point clouds, ICP registration, and deep perception \u2014 the sensing front-end that feeds estimation and the policy.",
+      "motivation": "Perception is where your physics finally becomes a robot: the same refraction that bent light through your prism is the focal-length geometry that turns a photon into a pixel ray, and that ray is the front end of every SLAM stack, every manipulation policy, every Mars rover that has to know where the rock is before it can plan a trajectory. Master this and you control the data that flows into the Kalman filters and PPO policies you're building toward. No clean geometry in means garbage out \u2014 perception is the most leveraged unit in the whole robotics stack.",
+      "key_concepts": [
+        "Pinhole camera model & intrinsic matrix K",
+        "Homogeneous coordinates & projective geometry",
+        "Camera calibration & radial/tangential lens distortion",
+        "Stereo disparity \u2192 depth: Z = fB/d",
+        "Epipolar geometry: essential matrix E & fundamental matrix F"
+      ],
+      "sections": [
+        "The Pinhole Camera Model & Intrinsics K",
+        "Projective Geometry & Homogeneous Coordinates",
+        "Camera Calibration & Lens Distortion",
+        "Stereo Disparity \u2192 Depth (Z = fB/d)",
+        "Epipolar Geometry: Essential & Fundamental Matrices",
+        "Point Clouds, LiDAR & ICP Registration"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-theme="atelier" data-font="theme">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LoveSpark Robotics Atelier — Cozy 3D Robotics Workshop</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="viewport-canvas" aria-label="Interactive 3D LoveSpark Robotics Atelier workbench"></canvas>
+
+  <div class="atelier-shell">
+    <!-- Row 1: Single Non-Overlapping Top Bar -->
+    <header class="top-bar" role="banner">
+      <div class="brand-pill" title="LoveSpark Robotics Atelier — MIT Open Source">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>LoveSpark Atelier</span>
+      </div>
+
+      <nav class="mode-nav" role="tablist" aria-label="Workshop modes">
+        <button class="mode-btn" role="tab" data-mode="workbench" aria-selected="true">Workbench</button>
+        <button class="mode-btn" role="tab" data-mode="boards" aria-selected="false">Boards (9)</button>
+        <button class="mode-btn" role="tab" data-mode="robots" aria-selected="false">Robots (11)</button>
+        <button class="mode-btn" role="tab" data-mode="campaign" aria-selected="false">8-Act Path</button>
+        <button class="mode-btn" role="tab" data-mode="grimoire" aria-selected="false">Grimoire</button>
+      </nav>
+
+      <div class="controls-cluster">
+        <label class="sr-only" for="theme-select">Change Theme</label>
+        <select id="theme-select" class="ctrl-select" aria-label="Change Theme">
+          <option value="atelier">Theme: Ghibli Atelier</option>
+          <option value="bubblegum">Theme: Bubblegum</option>
+          <option value="aizome">Theme: Aizome Night</option>
+        </select>
+
+        <label class="sr-only" for="font-select">Font</label>
+        <select id="font-select" class="ctrl-select" aria-label="Font">
+          <option value="theme">Font: Rounded</option>
+          <option value="opendyslexic">Font: OpenDyslexic</option>
+          <option value="atkinson">Font: Atkinson</option>
+        </select>
+
+        <button id="music-toggle" class="ctrl-btn" type="button" aria-pressed="false">Music: Off</button>
+      </div>
+    </header>
+
+    <!-- Row 2: Main Stage -->
+    <main id="stage-row" class="stage-row">
+      <aside id="left-card" class="left-card" aria-label="Workshop inspector and controls">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <div id="card-eyebrow" class="card-eyebrow">Act 3 · Real Digital Twin</div>
+            <h1 id="card-title" class="card-title">Ball &amp; Beam (P01)</h1>
+          </div>
+          <button id="collapse-panel-btn" class="ctrl-btn" type="button" aria-expanded="true">Hide</button>
+        </div>
+        <div id="card-body" class="card-body"></div>
+      </aside>
+
+      <div></div>
+
+      <section id="right-toast" class="right-toast-stack" aria-live="polite"></section>
+    </main>
+
+    <!-- Row 3: Bottom Floating Camera + Context Dock -->
+    <footer class="bottom-dock">
+      <div id="context-dock" class="dock-row" aria-label="Context switcher"></div>
+      <div id="view-dock" class="dock-row" aria-label="Camera views">
+        <button class="dock-chip active" data-cam="hero" type="button">3/4 Atelier</button>
+        <button class="dock-chip" data-cam="top" type="button">Top Mat</button>
+        <button class="dock-chip" data-cam="front" type="button">Front Beam</button>
+        <button class="dock-chip" data-cam="shelf" type="button">Roommate Shelf</button>
+        <button class="dock-chip" id="orbit-toggle" type="button" aria-pressed="false">Auto-Orbit</button>
+        <button class="dock-chip" id="hands-toggle" type="button" aria-pressed="true">Cel Hands: On</button>
+        <button class="dock-chip" id="blueprint-btn" type="button">LCD Wire Map</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal: LCD Wire Map Blueprint (styled like Joona's lcd-wire-map.png) -->
+  <div id="blueprint-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="blueprint-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="blueprint-title" style="margin:0;font-size:18px;">Ball &amp; Beam Wire Map — Numbered Breadboard Order</h2>
+        <button id="close-blueprint" class="ctrl-btn" type="button">Close</button>
+      </div>
+      <div id="blueprint-svg-wrap"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
