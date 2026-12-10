@@ -9,6 +9,8 @@
  */
 import * as THREE from '../../public/vendor/three.bundle.js';
 import { makeCelMesh, decodePackedGeometry, createCelMaterial } from '../render/celShader.js';
+import { createLcdTexture } from '../render/textures.js';
+import { ROOMMATE_CAD, P03_CAD, P05_CAD, P08_CAD, P09_CAD } from './cadTransforms.js';
 
 export function buildBallBeamTwin(twinData, registerPin) {
   const root = new THREE.Group();
@@ -236,7 +238,8 @@ export function buildBallBeamTwin(twinData, registerPin) {
 
 /**
  * Build any of Joona's imported Robot Lab CAD assemblies (P02-P10 or Roommate)
- * for the Robots Gallery with an interactive Exploded View slider (0..1)!
+ * for the Robots Gallery with exact 0.00 mm CAD body-frame rotations/positions
+ * and an interactive Exploded View slider (0..1)!
  */
 export function buildRobotFleetPreview(robotDef, fleetData, propsData) {
   const group = new THREE.Group();
@@ -245,27 +248,123 @@ export function buildRobotFleetPreview(robotDef, fleetData, propsData) {
 
   if (robotDef.sourceType === 'prop' && propsData[robotDef.propKey]) {
     const geo = decodePackedGeometry(propsData[robotDef.propKey]);
-    const mesh = makeCelMesh(geo, { color: 0xf7f1e5, rimStrength: 0.28 }, 0.75);
-    if (robotDef.propKey === 'roommate_head') mesh.rotation.x = -Math.PI / 2;
-    const home = new THREE.Vector3(0, 0, 0);
-    group.add(mesh);
-    entries.push({ mesh, home, dir: new THREE.Vector3(0, 0, 28) });
+    if (robotDef.propKey === 'roommate_head') {
+      const R = ROOMMATE_CAD;
+      const head = makeCelMesh(geo, { color: 0xf7f1e6, rimStrength: 0.28 }, 0.75);
+      head.rotation.x = R.HEAD_ROT_X;
+      head.position.set(0, 0, R.HEAD_POS_Z);
+      group.add(head);
+      entries.push({ mesh: head, home: head.position.clone(), dir: new THREE.Vector3(0, 0, 0) });
+
+      for (const sx of [-1, 1]) {
+        const foot = makeCelMesh(new THREE.BoxGeometry(...R.FOOT_SIZE), { color: 0x3b404c }, 0.55);
+        foot.position.set(sx * R.FOOT_X, R.FOOT_Y, R.FEET_H / 2);
+        group.add(foot);
+        entries.push({ mesh: foot, home: foot.position.clone(), dir: new THREE.Vector3(sx * 8, 0, -20) });
+
+        const cheek = makeCelMesh(new THREE.CylinderGeometry(R.CHEEK_R, R.CHEEK_R, 2.6, 18), { color: 0xf48ab8 }, 0.4);
+        cheek.position.set(sx * R.CHEEK_X, 1.4, R.CHEEK_Z);
+        group.add(cheek);
+        entries.push({ mesh: cheek, home: cheek.position.clone(), dir: new THREE.Vector3(sx * 10, -24, 0) });
+      }
+      const lcd = new THREE.Mesh(
+        new THREE.PlaneGeometry(64.5, 17.5),
+        new THREE.MeshBasicMaterial({ map: createLcdTexture('HELLO JOONA :)', 'ROOMMATE v1.3') })
+      );
+      lcd.rotation.x = Math.PI / 2;
+      lcd.position.set(0, 0.1, R.LCD_Z);
+      group.add(lcd);
+      entries.push({ mesh: lcd, home: lcd.position.clone(), dir: new THREE.Vector3(0, -28, 0) });
+
+      const pir = makeCelMesh(
+        new THREE.SphereGeometry(R.PIR_DOME_R, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.5),
+        { color: 0xfaf7ef },
+        0.5
+      );
+      pir.rotation.x = Math.PI;
+      pir.position.set(0, 1.0, R.PIR_Z);
+      group.add(pir);
+      entries.push({ mesh: pir, home: pir.position.clone(), dir: new THREE.Vector3(0, -26, 0) });
+
+      const nose = makeCelMesh(new THREE.CylinderGeometry(R.NOSE_CAP_R, R.NOSE_CAP_R, 8.0, 18), { color: 0x2c9c69 }, 0.45);
+      nose.position.set(0, 2.0, R.NOSE_Z);
+      group.add(nose);
+      entries.push({ mesh: nose, home: nose.position.clone(), dir: new THREE.Vector3(0, -22, 0) });
+
+      const stem = makeCelMesh(new THREE.CylinderGeometry(2.0, 2.0, R.ANTENNA_STALK_H + 1, 12), { color: 0xf4efe4 }, 0.4);
+      stem.rotation.x = Math.PI / 2;
+      stem.position.set(0, R.ANTENNA_Y, R.ANTENNA_STALK_Z0 + R.ANTENNA_STALK_H / 2);
+      group.add(stem);
+      entries.push({ mesh: stem, home: stem.position.clone(), dir: new THREE.Vector3(0, 0, 24) });
+
+      const bob = makeCelMesh(new THREE.SphereGeometry(R.ANTENNA_BALL_R, 18, 14), { color: 0xf48ab8 }, 0.6);
+      bob.position.set(0, R.ANTENNA_Y, R.ANTENNA_BALL_Z);
+      group.add(bob);
+      entries.push({ mesh: bob, home: bob.position.clone(), dir: new THREE.Vector3(0, 0, 36) });
+    } else {
+      const mesh = makeCelMesh(geo, { color: 0xf7f1e5, rimStrength: 0.28 }, 0.75);
+      group.add(mesh);
+      entries.push({ mesh, home: new THREE.Vector3(0, 0, 0), dir: new THREE.Vector3(0, 0, 28) });
+    }
   } else if (robotDef.sourceType === 'fleet' && fleetData[robotDef.id]) {
     const parts = fleetData[robotDef.id];
-    const keys = Object.keys(parts);
-    keys.forEach((key, idx) => {
-      const geo = decodePackedGeometry(parts[key]);
-      const col = key.includes('stand') || key.includes('base') || key.includes('deck') ? 0xf7f1e5 : palette[idx % palette.length];
+    const items = robotDef.assembly || Object.keys(parts).map((key, idx) => ({
+      part: key,
+      pos: robotDef.layout?.[key] || [0, 0, idx * 28],
+      rot: [0, 0, 0],
+      color: key.includes('stand') || key.includes('base') || key.includes('deck') ? '#f7f1e5' : palette[idx % palette.length],
+      explode: [Math.cos((idx / Math.max(1, Object.keys(parts).length)) * Math.PI * 2) * 24, Math.sin((idx / Math.max(1, Object.keys(parts).length)) * Math.PI * 2) * 24, 18 + idx * 14],
+    }));
+
+    items.forEach((item, idx) => {
+      const packed = parts[item.part];
+      if (!packed) return;
+      const geo = decodePackedGeometry(packed);
+      const col = item.color ?? palette[idx % palette.length];
       const mesh = makeCelMesh(geo, { color: col, rimStrength: 0.30 }, 0.7);
-      const pos = robotDef.layout?.[key] || [0, 0, idx * 28];
-      const home = new THREE.Vector3(pos[0], pos[1], pos[2]);
+      const home = new THREE.Vector3(...(item.pos || [0, 0, 0]));
       mesh.position.copy(home);
+      if (item.rot) mesh.rotation.set(item.rot[0], item.rot[1], item.rot[2]);
       group.add(mesh);
-      // Clean radial + vertical explode vector per part
-      const angle = (idx / Math.max(1, keys.length)) * Math.PI * 2;
-      const dir = new THREE.Vector3(Math.cos(angle) * 24, Math.sin(angle) * 24, 18 + idx * 14);
+      const dir = new THREE.Vector3(...(item.explode || [0, 0, 24]));
       entries.push({ mesh, home, dir });
     });
+
+    // Add key bought-hardware structural connectors so gallery previews show complete mechanics!
+    if (robotDef.id === 'p03_thrust_seesaw') {
+      const axle = makeCelMesh(new THREE.CylinderGeometry(1.65, 1.65, 42, 12), { color: 0xa6b0be }, 0.28);
+      axle.position.set(0, 0, P03_CAD.PIVOT_H);
+      group.add(axle);
+      entries.push({ mesh: axle, home: axle.position.clone(), dir: new THREE.Vector3(0, -24, 14) });
+      for (const sx of [-1, 1]) {
+        const cx = sx * P03_CAD.HALF;
+        const motor = makeCelMesh(new THREE.CylinderGeometry(4.15, 4.15, 20, 16), { color: 0xc8cfd8 }, 0.35);
+        motor.rotation.x = Math.PI / 2;
+        motor.position.set(cx, 0, P03_CAD.PIVOT_H + P03_CAD.Z0 + 12.0);
+        group.add(motor);
+        entries.push({ mesh: motor, home: motor.position.clone(), dir: new THREE.Vector3(0, 0, 48) });
+        const blade = makeCelMesh(new THREE.BoxGeometry(64, 6.2, 1.3), { color: 0x241a21 }, 0.22);
+        blade.position.set(cx, 0, P03_CAD.PIVOT_H + P03_CAD.PROP_Z);
+        group.add(blade);
+        entries.push({ mesh: blade, home: blade.position.clone(), dir: new THREE.Vector3(0, 0, 62) });
+      }
+    } else if (robotDef.id === 'p05_balancer') {
+      for (const [sx, sy] of P05_CAD.CORNERS) {
+        const rod = makeCelMesh(new THREE.CylinderGeometry(2.3, 2.3, 83, 6), { color: 0xd8ae52 }, 0.3);
+        rod.rotation.x = Math.PI / 2;
+        rod.position.set(sx, sy, 49.5);
+        group.add(rod);
+        entries.push({ mesh: rod, home: rod.position.clone(), dir: new THREE.Vector3(sx * 0.4, sy * 0.4, 24) });
+      }
+    } else if (robotDef.id === 'p08_leg_stand') {
+      for (const sy of [-1, 1]) {
+        const rail = makeCelMesh(new THREE.CylinderGeometry(3.0, 3.0, 210, 12), { color: 0xb8c1cc }, 0.3);
+        rail.rotation.x = Math.PI / 2;
+        rail.position.set(P08_CAD.ROD_X, sy * P08_CAD.ROD_Y, 111.0);
+        group.add(rail);
+        entries.push({ mesh: rail, home: rail.position.clone(), dir: new THREE.Vector3(-22, sy * 8, 12) });
+      }
+    }
   }
 
   // Normalize scale onto the cutting mat hero stage
@@ -315,32 +414,38 @@ export function buildBambuBuildPreview(buildDef, fleetData = {}, propsData = {})
     entries.push({ mesh: headMesh, home: headMesh.position.clone(), dir: new THREE.Vector3(0, -14, 0) });
   } else if (buildDef.id === 'amanita_walker' && fleetData?.p09_duckling) {
     const p09 = fleetData.p09_duckling;
+    const C = P09_CAD;
     const ghostOpt = { color: 0xdfe7e2, transparent: true, opacity: 0.68, rimStrength: 0.22 };
+    // Trunk deck top at z = 132.0 (matches amanita_gills_collar underside at z = 132.2) -> hip roll axis at z = 102.0
     if (p09.trunk) {
       const tMesh = makeCelMesh(decodePackedGeometry(p09.trunk), ghostOpt, 0.52);
-      tMesh.rotation.x = Math.PI;
-      tMesh.position.set(0, 0, 132);
+      tMesh.rotation.set(...C.TRUNK_ROT);
+      tMesh.position.set(0, 0, 132.0);
       group.add(tMesh);
       entries.push({ mesh: tMesh, home: tMesh.position.clone(), dir: new THREE.Vector3(0, 0, 6) });
     }
     for (const sy of [-1, 1]) {
+      if (p09.hip_roll_fork) {
+        const hrMesh = makeCelMesh(decodePackedGeometry(p09.hip_roll_fork), ghostOpt, 0.48);
+        hrMesh.rotation.set(...C.HIP_FORK_ROT);
+        hrMesh.position.set(0, sy * C.HIP_Y, 102.0 + 9.0);
+        group.add(hrMesh);
+        entries.push({ mesh: hrMesh, home: hrMesh.position.clone(), dir: new THREE.Vector3(0, sy * 14, 2) });
+      }
       if (p09.foot) {
+        // Foot sole sits inside walker_grip_sole_tpu pocket at z = 2.6 -> ankle axis at z = 20.6
         const fMesh = makeCelMesh(decodePackedGeometry(p09.foot), ghostOpt, 0.52);
-        fMesh.position.set(8, sy * 35, 3.0);
+        fMesh.position.set(8.0, sy * C.HIP_Y, 2.6);
         group.add(fMesh);
         entries.push({ mesh: fMesh, home: fMesh.position.clone(), dir: new THREE.Vector3(0, sy * 14, -8) });
       }
       if (p09.leg_link) {
+        // Right-side-up leg links (-PI/2 around Y!) in a crouched ready stance bridging hip_pitch (z=60.5) -> ankle (z=20.6)
         const thigh = makeCelMesh(decodePackedGeometry(p09.leg_link), ghostOpt, 0.48);
-        thigh.rotation.y = Math.PI / 2;
-        thigh.position.set(0, sy * 35, 86);
+        thigh.rotation.set(0, -Math.PI / 2, 0);
+        thigh.position.set(12.7, sy * C.HIP_Y, 64.0);
         group.add(thigh);
         entries.push({ mesh: thigh, home: thigh.position.clone(), dir: new THREE.Vector3(0, sy * 16, 0) });
-        const shank = makeCelMesh(decodePackedGeometry(p09.leg_link), ghostOpt, 0.48);
-        shank.rotation.y = Math.PI / 2;
-        shank.position.set(2, sy * 35, 44);
-        group.add(shank);
-        entries.push({ mesh: shank, home: shank.position.clone(), dir: new THREE.Vector3(0, sy * 16, -4) });
       }
     }
   } else if (buildDef.id === 'lamp_robot') {
