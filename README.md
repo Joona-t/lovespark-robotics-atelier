@@ -1,33 +1,30 @@
-# LoveSpark Robotics Atelier
+# LoveSpark Robotics Atelier (v1.0.0)
 
-A free, local-first, MIT-licensed **Bandai Namco × Studio Ghibli cozy 3D robotics learning game** built directly on Joona's real Robot Lab CAD/MuJoCo twins, Raspberry Pi 5 + Miuzei kit hardware roadmap, and `@0xKapri`'s interactive 3D robotics workbench.
+A free, local-first, MIT-licensed **Bandai Namco × Studio Ghibli cozy 3D robotics learning game** built directly on Joona's real Robot Lab CAD/MuJoCo twins, Raspberry Pi 5 + Miuzei kit hardware roadmap, `@0xKapri`'s interactive 3D workbench, and Google's **Gemini 4 Hydrogen** vision-to-action robotics paradigm.
 
-## What's Inside (v0.1.0 — Phase 0 + Phase 1 Vertical Slice)
+## Ship-Ready Feature Set (v1.0.0)
 
-- **Sunlit Ghibli 3D Atelier Workbench:** Honey-oak bench, sage ESD cutting mat, open casement window onto a painted cerulean cloud sky (transforming into **Aizome Lantern Night** lit by a warm desk lamp), drifting dust motes/fireflies, cel-shaded articulated hands, Sparky camera-gazing desk buddy, engraved brass Creed archway plaque, and your real imported 3D prints on the shelf & desk (`Roommate`, `Kipinä 75`, `Cyborg Tendon Hand` cradling the 40 mm orange TPU honeycomb ball).
-- **Real Welded-Smooth-Normal Cel Outlines (`src/render/celShader.js`):** 3-band colored-shadow toon shader (never muddy grey) + distance-clamped inverted-hull sumi-ink outlines using precomputed welded smooth normals so CAD STLs never split at corners.
-- **Playable Act 0 (*First LED*) & Act 3 (*Compact Ball & Beam P01*):**
-  - **Real Deterministic Nodal Circuit Solver (`src/sim/circuit.js`):** Models an 830-pt breadboard + Pi 5 40-pin T-board + Gaussian-elimination resistor networks; genuinely catches 5 V HC-SR04 `ECHO` → 3.3 V Pi `GPIO26` over-voltage, rail shorts, missing LED current-limiting resistors, reversed LEDs, and Roommate GPIO pin conflicts.
-  - **Live Multimeter & Mini Oscilloscope:** Probe any 3D pin for exact voltage + continuity beep; watch live 50 Hz MS18 servo PWM, HC-SR04 echo pulse width, and ball position trace.
-  - **Real `BENCHMARK.md` Hardware Puzzles:** Toggle Beam v2 wall-stop (blinds sonar at 19 mm!) vs Beam v3 post-stop, flip HC-SR04 inward/outward, and slide the vernier servo wall (`-4..+4 mm`) until the physical self-checks go 4/4 green.
-  - **10-Seed Acceptance Benchmark:** Real MuJoCo-matched rolling hollow-sphere physics (`I/(mr²) = 2/3`), 25 Hz ±3 mm noisy sonar, physics-informed Kalman predictor, and critically damped PID scored against Robot Lab's `3.1 mm` spec across all 10 noise seeds.
-  - **Realistic `LCD Wire Map` Blueprint Overlay:** Matches the exact numbered-column, top `+`/`−` rail, "Do these in order" style.
-- **9 Interactive 3D Circuit Boards:** Raspberry Pi 5, ESP32-S2 Mini, Arduino Uno R3, Nano, Mega 2560, ESP32 DevKit, Pi Pico, STM32 Blue Pill, and PCA9685 — with component inspection, `Find the Part`, and `Assemble It`.
-- **11 Real Imported Robot Lab CAD Twins (`Robots` Tab):** Inspect your real STLs (`P01`–`P10` + `Roommate`) with a live `0–100%` Exploded CAD View slider.
-- **Accessibility & Zero Slop:** 3 switchable themes (**Ghibli Sunlit Atelier**, **LoveSpark Bubblegum**, **Aizome Lantern Night**) × 3 locally bundled fonts (**Rounded**, **OpenDyslexic**, **Atkinson Hyperlegible**), WCAG ≥ 4.5:1 contrast, zero external network calls, zero tracking.
+- **Sunlit Bandai Namco × Studio Ghibli 3D Atelier:** Honey-oak workbench, sage ESD cutting mat, open casement window onto a painted cerulean cumulus sky (shifting to starlit **Aizome Lantern Night** lit by a warm amber desk lamp with drifting fireflies), engraved brass Creed archway plaque, camera-gazing cel Sparky companion, sculpted cel-shaded anime hands, and real imported 3D prints (**Roommate**, **Kipinä 75**, **Cyborg Tendon Hand** cradling the 40 mm orange TPU honeycomb ball).
+- **All 9 Playable Acts (First LED → Two Robots Playing Catch):**
+  - **Act 0 — Morning at the Workbench:** Multimeter rail probing + protected LED with 220 Ω resistor (catches 0 Ω overcurrent & reversed polarity).
+  - **Act 1 — Sparks, Buttons & State:** Frosted RGB diffuser dome + tactile pushbutton + PIR wave ring running a deterministic 4-state FSM (`idle → armed → active → fault`) with per-channel resistor current checks.
+  - **Act 2 — Hello, Roommate!:** Your real printed cream-and-pink Roommate head with a **live 16×2 blue LCD** (editable greeting, V0 contrast pot, PIR trigger, DHT11 temp/humidity, exact `RS 25 / E 24 / D4–7` pins, 220 Ω backlight safety check, and Roommate `LCD Wire Map` SVG).
+  - **Act 3 — The Balancing Beam (P01):** Real `beam_v3_post`, `beam_v2_wall`, `stand_v3`, and dovetail `servo_wall` STLs, Gaussian-elimination nodal breadboard solver catching 5 V HC-SR04 `ECHO` → 3.3 V Pi `GPIO26` over-voltage & Roommate GPIO pin conflicts, interactive `BENCHMARK.md` mechanical puzzles, live PWM/sonar oscilloscope, and **10-seed Kalman + PID acceptance benchmark** (`≤ 3.1 mm`).
+  - **Act 4 — The Listening Lamp (P02):** Real Pan-Tilt CAD + WS2812 glow ring + PCA9685 + 5 V 10 A supply (catches **missing Common GND** & **1000 µF cap brownout**) + live **Camera Module 3** visual-servoing reticle tracking an orbiting honeycomb ball (`≤ 0.56° RMS`).
+  - **Act 5 — Wheels & Equilibrium (P05):** Real imported Self-Balancing Robot CAD with nonlinear inverted-pendulum physics, tunable LQR gains (`Kθ`, `Kω`), and `"Give It a Shove!"` impulse recovery.
+  - **Act 6 — Wings of Kipinä (P03 & P10):** ESP32-S2 Mini + AO3400 MOSFET + **1N5819 flyback diode** live oscilloscope (pulling the diode shows the real `+42.6 V` inductive kickback spike!) + P03 Thrust Seesaw **PID vs Trained PPO Policy** comparison.
+  - **Act 7 — The Walking Mushroom (P09 / P11):** Real imported P09 Duckling CAD + toggleable **Amanita muscaria red-spotted mushroom cap**, 10-DOF hip-yaw RL gait animation, knee stall torque meter (`≤ 19%`), and shove recovery.
+  - **Act 8 Finale — Two Robots Playing Catch:** Two facing P07 Desktop Arms solving live analytical **2-link Inverse Kinematics** to toss & catch your 40 mm orange TPU honeycomb ball with embodied goal commands.
+- **Boards (9) Explorer:** Pi 5, ESP32-S2 Mini, Arduino Uno/Nano/Mega, ESP32 DevKit, Pi Pico, STM32 Blue Pill, and PCA9685 with **anti-overlap 3D projected callout labels**, cursor hover tooltips, `Find Part`, and `Assemble` exploded rebuild.
+- **Robots (11) Gallery & Grimoire:** Inspect all 11 real imported CAD twins with a `0–100%` Exploded CAD slider, browse all 10 `lovespark-coursekit` robotics units + Gemini 4 Hydrogen vision-to-action guide, and track earned **Atelier Craft Stamps** (`localStorage` + **SparkyBridge JSON** export).
+- **Accessibility & Zero Slop:** 3 switchable themes (**Ghibli Atelier**, **Bubblegum**, **Aizome Night**) × 3 local fonts (**Rounded**, **OpenDyslexic**, **Atkinson Hyperlegible**), visible keyboard `:focus-visible` rings, keyboard shortcuts (`1–5`, `B`, `M`, `Space`, `Esc`), zero external network requests, zero tracking.
 
-## Run Locally
-
-```bash
-npm test            # 7/7 deterministic circuit, twin self-check, and 10-seed physics tests
-npm run serve       # starts http://127.0.0.1:4180
-npm run verify:visual  # headless Chromium layout, theme, font, and functional QA audit
-```
-
-## Re-Import CAD Twins (Read-Only)
+## Run Locally & Deploy
 
 ```bash
-npm run import:twins
+npm test               # 13/13 deterministic electrical & physics unit tests across Acts 0–8
+npm run serve          # starts http://127.0.0.1:4180
+npm run verify:visual  # headless Chromium QA audit across all acts, themes, fonts & 4 widths
 ```
 
-Reads STLs strictly read-only from the local robotics archive and writes compact indexed JSON meshes with welded smooth normals into `public/assets/`.
+Static deployment: the entire repository root (`index.html`, `styles.css`, `src/`, `public/`) is 100% static with relative paths and zero build step — ready to publish straight to GitHub Pages (`lovespark.love/robotics-atelier/`).

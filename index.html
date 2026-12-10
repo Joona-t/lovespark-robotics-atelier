@@ -3,11 +3,17 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Bandai Namco x Studio Ghibli cozy 3D robotics learning game built on real CAD twins, deterministic electronics, and control physics." />
+  <meta property="og:title" content="LoveSpark Robotics Atelier — Cozy 3D Robotics Workshop" />
+  <meta property="og:description" content="Inspect 9 interactive 3D boards, wire breadboards with real electrical safety checks, and bring 11 real 3D-printed robots to life from Act 0 to Two Robots Playing Catch." />
+  <link rel="icon" type="image/svg+xml" href="./public/favicon.svg" />
   <title>LoveSpark Robotics Atelier — Cozy 3D Robotics Workshop</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <canvas id="viewport-canvas" aria-label="Interactive 3D LoveSpark Robotics Atelier workbench"></canvas>
+  <div id="board-labels-layer" class="board-labels-layer" aria-hidden="true"></div>
+  <div id="hover-tooltip" class="hover-tooltip" role="tooltip" hidden></div>
 
   <div class="atelier-shell">
     <!-- Row 1: Single Non-Overlapping Top Bar -->
@@ -15,6 +21,7 @@
       <div class="brand-pill" title="LoveSpark Robotics Atelier — MIT Open Source">
         <span class="brand-dot" aria-hidden="true"></span>
         <span>LoveSpark Atelier</span>
+        <span id="stamp-pill" class="badge ok" title="Atelier Craft Stamps Earned">0/9 Acts</span>
       </div>
 
       <nav class="mode-nav" role="tablist" aria-label="Workshop modes">

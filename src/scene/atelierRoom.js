@@ -162,7 +162,10 @@ export function buildAtelierRoom(scene, propsData = {}) {
   if (propsData.roommate_head) {
     const geo = decodePackedGeometry(propsData.roommate_head);
     const mesh = makeCelMesh(geo, { color: 0xf7f1e6, rimStrength: 0.26 }, 0.75);
+    mesh.rotation.x = -Math.PI / 2;
     mesh.scale.setScalar(0.68);
+    const b = propsData.roommate_head.bbox;
+    mesh.position.z = (b[1][1] - b[0][1]) * 0.68 * 0.5;
     roommateGroup.add(mesh);
   } else {
     const body = makeCelMesh(new THREE.BoxGeometry(74, 48, 56), { color: 0xf7f1e6 }, 0.8);

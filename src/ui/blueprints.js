@@ -164,3 +164,141 @@ export function drawOscilloscope(canvas, sim, history) {
   ctx.fillStyle = '#ff9ec9';
   ctx.fillText(`BALL ${sim.ballX.toFixed(1)}mm`, 216, 12);
 }
+
+/**
+ * Roommate 16x2 LCD Wire Map SVG (exact twin of Joona's lcd-wire-map.png!).
+ */
+export function renderRoommateWireMapSvg(placedStepIds = new Set()) {
+  const op = (id) => (placedStepIds.has(id) ? '1.0' : '0.32');
+  const ck = (id) => (placedStepIds.has(id) ? '✓' : '○');
+  return `
+    <svg viewBox="0 0 800 340" width="100%" style="background:#f9f5ea;border:2.5px solid #241a21;border-radius:12px;display:block;" role="img" aria-label="Roommate 16x2 LCD wire map">
+      <text x="20" y="28" font-size="18" font-weight="700" fill="#241a21">Roommate LCD 1602A Wire Map (Exact Saved Pi 5 Pins)</text>
+      <text x="20" y="47" font-size="12" fill="#5a4a42">Each pin uses its own numbered breadboard line. Backlight Pin 15 (A) ALWAYS takes a 220 Ω resistor to +5 V.</text>
+
+      <rect x="48" y="62" width="724" height="22" rx="5" fill="#fde3e3" stroke="#d63638" stroke-width="2" />
+      <text x="24" y="78" font-size="18" font-weight="700" fill="#d63638">+</text>
+      <text x="390" y="77" text-anchor="middle" font-size="12" font-weight="700" fill="#9c1f21">top + rail = 5 V</text>
+
+      <rect x="48" y="92" width="724" height="22" rx="5" fill="#e1ecfd" stroke="#2f6fd6" stroke-width="2" />
+      <text x="26" y="108" font-size="18" font-weight="700" fill="#2f6fd6">−</text>
+      <text x="390" y="107" text-anchor="middle" font-size="12" font-weight="700" fill="#1b4c9e">top − rail = GND</text>
+
+      <!-- VSS(1), VDD(2), V0(3), RS(4), RW(5), E(6), D4(11), D5(12), D6(13), D7(14), A(15), K(16) -->
+      <line x1="88" y1="103" x2="88" y2="245" stroke="#2f6fd6" stroke-width="4" opacity="${op('rm_pwr')}" />
+      <line x1="142" y1="73" x2="142" y2="245" stroke="#d64545" stroke-width="4" opacity="${op('rm_pwr')}" />
+      <line x1="196" y1="158" x2="196" y2="245" stroke="#c47a1f" stroke-width="4" opacity="${op('rm_pot')}" />
+      <rect x="166" y="126" width="60" height="34" rx="6" fill="#c47a1f" stroke="#241a21" stroke-width="1.6" />
+      <text x="196" y="147" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">POT V0</text>
+
+      <line x1="256" y1="158" x2="256" y2="245" stroke="#2c9c69" stroke-width="4" opacity="${op('rm_ctrl')}" />
+      <rect x="228" y="126" width="56" height="34" rx="6" fill="#2c7a62" stroke="#241a21" stroke-width="1.6" />
+      <text x="256" y="147" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">GPIO 25</text>
+
+      <line x1="312" y1="103" x2="312" y2="245" stroke="#2f6fd6" stroke-width="4" opacity="${op('rm_pwr')}" />
+
+      <line x1="368" y1="158" x2="368" y2="245" stroke="#2c9c69" stroke-width="4" opacity="${op('rm_ctrl')}" />
+      <rect x="340" y="126" width="56" height="34" rx="6" fill="#2c7a62" stroke="#241a21" stroke-width="1.6" />
+      <text x="368" y="147" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">GPIO 24</text>
+
+      ${[
+        [454, '23', 'D4'], [510, '22', 'D5'], [566, '5', 'D6'], [622, '6', 'D7'],
+      ].map(([x, gp]) => `
+        <line x1="${x}" y1="158" x2="${x}" y2="245" stroke="#2c9c69" stroke-width="4" opacity="${op('rm_data')}" />
+        <rect x="${x - 24}" y="126" width="48" height="34" rx="6" fill="#1e6b3f" stroke="#241a21" stroke-width="1.6" />
+        <text x="${x}" y="147" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">GP ${gp}</text>
+      `).join('')}
+
+      <line x1="686" y1="73" x2="686" y2="245" stroke="#d64545" stroke-width="4" opacity="${op('rm_bl')}" />
+      <rect x="665" y="156" width="42" height="34" rx="5" fill="#d9c08a" stroke="#241a21" stroke-width="1.8" opacity="${op('rm_bl')}" />
+      <text x="686" y="177" text-anchor="middle" font-size="11" font-weight="700" fill="#241a21">220 Ω</text>
+
+      <line x1="742" y1="103" x2="742" y2="245" stroke="#2f6fd6" stroke-width="4" opacity="${op('rm_pwr')}" />
+
+      <rect x="54" y="246" width="722" height="44" rx="8" fill="#1e6b3f" stroke="#241a21" stroke-width="2" />
+      ${[
+        [88, '1 VSS'], [142, '2 VDD'], [196, '3 V0'], [256, '4 RS'], [312, '5 RW'], [368, '6 E'],
+        [454, '11 D4'], [510, '12 D5'], [566, '13 D6'], [622, '14 D7'], [686, '15 A'], [742, '16 K'],
+      ].map(([x, t]) => `<text x="${x}" y="273" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${t}</text>`).join('')}
+
+      <text x="20" y="315" font-size="12" font-weight="700" fill="#241a21">Do these in order: ${ck('rm_pwr')} Power rails  ${ck('rm_bl')} 220 Ω Backlight  ${ck('rm_pot')} Pot V0  ${ck('rm_ctrl')} RS/E (25,24)  ${ck('rm_data')} D4–D7 (23,22,5,6)  ${ck('rm_sens')} PIR 17 · DHT 4 · BTN 27</text>
+    </svg>
+  `;
+}
+
+/**
+ * Draw Act 6 MOSFET + 1N5819 Flyback Kickback Oscilloscope (shows 42.6 V spike when diode missing!).
+ */
+export function drawMosfetScope(canvas, mosfetRes, t) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.fillStyle = '#111b22';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = 'rgba(130, 196, 178, 0.14)';
+  for (let x = 0; x <= w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  for (let y = 0; y <= h; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+  // MOSFET Drain voltage waveform (3.7 V 1S rail + inductive turn-off spike!)
+  const hasSpike = !mosfetRes.ok && mosfetRes.kickbackV > 20;
+  ctx.strokeStyle = hasSpike ? '#ff5c5c' : '#5be0a4';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  for (let x = 0; x < w; x++) {
+    const phase = ((x / 64) + t * 0.6) % 1;
+    let y = h - 18;
+    if (phase < 0.45) y = h - 18; // MOSFET ON -> drain pulled to 0 V
+    else if (phase < 0.52 && hasSpike) y = 12 + (phase - 0.45) * 420; // +42.6 V lethal spike!
+    else y = h - 38; // Clamped safely at 4.5 V by 1N5819 Schottky diode!
+    if (x === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = hasSpike ? '#ff8e8e' : '#8ef5c8';
+  ctx.font = '700 11px monospace';
+  ctx.fillText(
+    hasSpike ? `DRAIN SPIKE: +${mosfetRes.kickbackV}V (FRIES AO3400!)` : `CLAMPED SAFE: +${mosfetRes.kickbackV}V (1N5819 ACTIVE)`,
+    8,
+    14
+  );
+}
+
+/**
+ * Draw Act 4 Camera Module 3 live visual-servoing reticle!
+ */
+export function drawVisionReticle(canvas, tracker, powered) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.fillStyle = '#121b24';
+  ctx.fillRect(0, 0, w, h);
+
+  // Center reticle
+  ctx.strokeStyle = 'rgba(91, 224, 164, 0.5)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(w / 2 - 14, h / 2); ctx.lineTo(w / 2 + 14, h / 2);
+  ctx.moveTo(w / 2, h / 2 - 14); ctx.lineTo(w / 2, h / 2 + 14);
+  ctx.stroke();
+
+  const errX = (tracker.targetAz - tracker.pan) * 140;
+  const errY = -(tracker.targetEl - tracker.tilt) * 140;
+  const bx = Math.max(16, Math.min(w - 16, w / 2 + errX));
+  const by = Math.max(16, Math.min(h - 16, h / 2 + errY));
+
+  ctx.fillStyle = '#ff9436';
+  ctx.beginPath();
+  ctx.arc(bx, by, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = powered ? '#5be0a4' : '#ff6b6b';
+  ctx.lineWidth = 1.8;
+  ctx.strokeRect(bx - 13, by - 13, 26, 26);
+
+  ctx.fillStyle = '#d9f2ff';
+  ctx.font = '700 10px monospace';
+  ctx.fillText(`CAM3 TRACK · RMS ${tracker.rmsDeg.toFixed(2)}° (SPEC ≤ 0.56°)`, 8, 13);
+}

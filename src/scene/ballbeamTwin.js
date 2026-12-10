@@ -187,6 +187,7 @@ export function buildRobotFleetPreview(robotDef, fleetData, propsData) {
   if (robotDef.sourceType === 'prop' && propsData[robotDef.propKey]) {
     const geo = decodePackedGeometry(propsData[robotDef.propKey]);
     const mesh = makeCelMesh(geo, { color: 0xf7f1e5, rimStrength: 0.28 }, 0.75);
+    if (robotDef.propKey === 'roommate_head') mesh.rotation.x = -Math.PI / 2;
     const home = new THREE.Vector3(0, 0, 0);
     group.add(mesh);
     entries.push({ mesh, home, dir: new THREE.Vector3(0, 0, 28) });
