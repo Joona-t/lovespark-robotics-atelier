@@ -27,23 +27,67 @@ export function buildBallBeamTwin(twinData, registerPin) {
   const wallMesh = makeCelMesh(wallGeo, { color: 0xf2e8d8, rimStrength: 0.22 }, 0.65);
   wallGroup.add(wallMesh);
 
-  // ---- 3. Miuzei MS18 Micro Servo mounted in the sliding wall ----
+  // ---- 3. Miuzei MS18 Micro Servo mounted in the sliding wall (exact p01_ball_beam/cad.py geometry!) ----
+  // Mounting tabs rest on outer wall face y = -28.1 mm; gear cap + boss + shaft reach +Y into beam recess (y = -15.0..-12.8)!
   const servoGroup = new THREE.Group();
-  const [sx, sy, sz] = twinData.physics.servo_pos;
+  const [sx, sy, sz] = twinData.physics.servo_pos; // [0, -32.55, 44.7]
   servoGroup.position.set(sx, sy, sz);
   wallGroup.add(servoGroup);
 
-  const servoBody = makeCelMesh(new THREE.BoxGeometry(22.5, 12.2, 22.8), { color: 0x2665b8, rimStrength: 0.28 }, 0.55);
+  // MS18 body (12.2 X width x 22.7 Y depth x 22.8 Z length; shaft offset +5.3 mm in Z -> z = 50.0 exact pivot!)
+  const servoBody = makeCelMesh(new THREE.BoxGeometry(12.2, 22.7, 22.8), { color: 0x2665b8, rimStrength: 0.28 }, 0.52);
+  servoBody.position.set(0, -0.1, 0); // spans world y = -44.0..-21.3 (flush through wall into beam side!)
   servoGroup.add(servoBody);
-  const servoHorn = makeCelMesh(new THREE.BoxGeometry(5.5, 2.6, 17), { color: 0xf9f5eb }, 0.4);
-  servoHorn.position.set(0, 12.5, 5.5);
+
+  // Mounting flange ears resting flush on the outer (-Y) face of servo_wall (world y = -28.1..-30.6)
+  const servoTabs = makeCelMesh(new THREE.BoxGeometry(12.2, 2.5, 32.3), { color: 0x1e529a, rimStrength: 0.22 }, 0.42);
+  servoTabs.position.set(0, 3.2, 0);
+  servoGroup.add(servoTabs);
+  for (const tz of [-13.9, 13.9]) {
+    const screw = makeCelMesh(new THREE.CylinderGeometry(1.5, 1.5, 8.5, 10), { color: 0x9aa4b2 }, 0.25);
+    screw.position.set(0, 6.2, tz);
+    servoGroup.add(screw);
+  }
+
+  // Output gear boss + white spline shaft reaching cleanly along +Y straight onto the pivot axis (z = +5.3 -> world z = 50.0!)
+  const gearBoss = makeCelMesh(new THREE.CylinderGeometry(5.8, 5.8, 4.2, 18), { color: 0x2665b8, rimStrength: 0.24 }, 0.35);
+  gearBoss.position.set(0, 12.6, 5.3); // world y = -22.05..-17.85
+  servoGroup.add(gearBoss);
+  const splineShaft = makeCelMesh(new THREE.CylinderGeometry(2.4, 2.4, 4.4, 14), { color: 0xf6f0e2 }, 0.28);
+  splineShaft.position.set(0, 16.0, 5.3); // world y = -18.75..-14.35
+  servoGroup.add(splineShaft);
+
+  // Servo Horn pivoted EXACTLY on the shaft axis (0, 18.55, 5.3) -> world (0, -14.0, 50.0) INSIDE the pink beam's recess (-15.0..-12.8)!
+  const servoHorn = new THREE.Group();
+  servoHorn.position.set(0, 18.55, 5.3); // world y = -14.0 mm (0.3 mm shy of -12.8 recess floor at wallSlide=0!)
   servoGroup.add(servoHorn);
+
+  const hornHub = makeCelMesh(new THREE.CylinderGeometry(3.6, 3.6, 3.6, 16), { color: 0xf9f5eb }, 0.32);
+  hornHub.position.set(0, -1.0, 0); // mates hub to spline shaft & seats into beam bore
+  servoHorn.add(hornHub);
+
+  // Single-arm horn extending along +X (16.5 mm long x 1.8 mm thick Y x 5.6 mm tall Z) matching C.horn_cut((1,0,0))!
+  const hornArm = makeCelMesh(new THREE.BoxGeometry(16.5, 1.8, 5.6), { color: 0xf9f5eb, rimStrength: 0.22 }, 0.32);
+  hornArm.position.set(6.4, 0, 0); // extends from hub out along +X inside the beam's horizontal horn recess!
+  servoHorn.add(hornArm);
+
+  const hornTip = makeCelMesh(new THREE.CylinderGeometry(2.8, 2.8, 1.8, 14), { color: 0xf9f5eb }, 0.28);
+  hornTip.position.set(14.6, 0, 0);
+  servoHorn.add(hornTip);
+
+  // Stainless steel M3x16 pivot axle screw on the opposite (+Y) stand ear (world y = +9.0..+23.0 -> stops cleanly before the y=+8 ball groove!)
+  const pivotAxle = makeCelMesh(new THREE.CylinderGeometry(1.5, 1.5, 14.0, 12), { color: 0xa6b0be, rimStrength: 0.3 }, 0.3);
+  pivotAxle.position.set(0, 16.0, 50.0);
+  root.add(pivotAxle);
+  const axleHead = makeCelMesh(new THREE.CylinderGeometry(2.8, 2.8, 3.0, 14), { color: 0x8d97a6, rimStrength: 0.3 }, 0.32);
+  axleHead.position.set(0, 23.5, 50.0);
+  root.add(axleHead);
 
   // Register servo wire endpoints on the MS18 lead bundle!
   if (registerPin) {
-    registerPin('servo', 'GND', servoGroup, new THREE.Vector3(-4, -8, -8), 'MS18 Servo Brown (GND)', 'GND', true);
-    registerPin('servo', '5V', servoGroup, new THREE.Vector3(0, -8, -8), 'MS18 Servo Red (5V)', '5V', true);
-    registerPin('servo', 'SIG', servoGroup, new THREE.Vector3(4, -8, -8), 'MS18 Servo Orange (PWM)', 'pwm', true);
+    registerPin('servo', 'GND', servoGroup, new THREE.Vector3(-4, -10, -10), 'MS18 Servo Brown (GND)', 'GND', true);
+    registerPin('servo', '5V', servoGroup, new THREE.Vector3(0, -10, -10), 'MS18 Servo Red (5V)', '5V', true);
+    registerPin('servo', 'SIG', servoGroup, new THREE.Vector3(4, -10, -10), 'MS18 Servo Orange (PWM)', 'pwm', true);
   }
 
   // ---- 4. Tilting Beam Pivot Group (axis [0, 1, 0] at z = 50 mm) ----
