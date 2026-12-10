@@ -72,6 +72,90 @@ def check_layout_geometry(page, label):
     return issues
 
 
+# Text-on-text, text outside the viewBox, and a line or dot painted across text (wire_map.py's check, in
+# the browser so the real font is measured). A mark under a label is fine only when an opaque box drawn
+# after the mark and before the text covers the text. Fails on the v0.1.0 wire map (the 2 kOhm rail dot on
+# the "top - rail" label, BUGS_AND_ITERATIONS v1.0.0 #3).
+SVG_LAYOUT_JS = """(sel) => {
+    const svg = document.querySelector(sel);
+    if (!svg) return ['no svg at ' + sel];
+    const els = [...svg.querySelectorAll('text, line, circle, rect')];
+    const vb = svg.viewBox.baseVal;
+    const bb = (el) => { const b = el.getBBox(); return { x: b.x, y: b.y, r: b.x + b.width, b: b.y + b.height }; };
+    const texts = els.filter((e) => e.tagName === 'text' && e.textContent.trim()).map((t) => ({ t, i: els.indexOf(t), b: bb(t) }));
+    const issues = [];
+    const name = (t) => JSON.stringify(t.textContent.trim().slice(0, 40));
+    for (const { t, b } of texts) {
+        if (b.x < vb.x - 0.5 || b.r > vb.x + vb.width + 0.5 || b.y < vb.y - 0.5 || b.b > vb.y + vb.height + 0.5) issues.push(name(t) + ' is outside the viewBox');
+    }
+    const ov = (a, c) => Math.min(a.r, c.r) - Math.max(a.x, c.x) > 0.5 && Math.min(a.b, c.b) - Math.max(a.y, c.y) > 0.5;
+    for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
+        if (ov(texts[i].b, texts[j].b)) issues.push(name(texts[i].t) + ' overlaps ' + name(texts[j].t));
+    }
+    const num = (el, a) => Number(el.getAttribute(a) || 0);
+    const opaque = (el) => (el.getAttribute('fill') || '') !== 'none' && Number(el.getAttribute('opacity') ?? 1) >= 0.999;
+    const hitsLine = (el, r) => {   // sample the segment, widened by half its stroke
+        const [x1, y1, x2, y2] = ['x1', 'y1', 'x2', 'y2'].map((a) => num(el, a));
+        const w = num(el, 'stroke-width') / 2;
+        for (let k = 0; k <= 200; k++) {
+            const x = x1 + (x2 - x1) * k / 200, y = y1 + (y2 - y1) * k / 200;
+            if (x + w > r.x && x - w < r.r && y + w > r.y && y - w < r.b) return true;
+        }
+        return false;
+    };
+    const hitsCircle = (el, r) => {
+        const cx = num(el, 'cx'), cy = num(el, 'cy'), rad = num(el, 'r');
+        const dx = Math.max(r.x - cx, 0, cx - r.r), dy = Math.max(r.y - cy, 0, cy - r.b);
+        return dx * dx + dy * dy < rad * rad;
+    };
+    els.forEach((m, mi) => {
+        if (m.tagName !== 'line' && m.tagName !== 'circle') return;
+        for (const { t, i, b } of texts) {
+            const r = { x: b.x + 1, y: b.y + 1, r: b.r - 1, b: b.b - 1 };
+            if (!(m.tagName === 'line' ? hitsLine(m, r) : hitsCircle(m, r))) continue;
+            const covered = mi < i && els.slice(mi + 1, i).some((e) => {
+                if (e.tagName !== 'rect' || !opaque(e)) return false;
+                const rb = bb(e);
+                return rb.x <= b.x && rb.r >= b.r && rb.y <= b.y && rb.b >= b.b;
+            });
+            if (!covered) issues.push('a ' + m.tagName + ' crosses ' + name(t));
+        }
+    });
+    return issues;
+}"""
+
+# Act 3 3D breadboard: every hole/pin a step names exists with a clickable ring, line numbers count up
+# toward the T-board, lines 10/15 are at the free end, and T-board pins follow the 40-pin header order.
+PLACEMENT_JS = """() => {
+    const A = window.__ATELIER__, hw = A.workbenchHw, steps = A.BALLBEAM_WIRING_STEPS, issues = [];
+    if (!hw) return ['workbench not built'];
+    const x = (c, p) => { const w = hw.getWorldPos(c, p); return w ? w.x : null; };
+    const rings = new Set(hw.pinMarkers.map((m) => m.userData.pinKey));
+    for (const s of steps) {
+        const ends = s.wire ? [s.wire.from, s.wire.to] : s.resistor.between;
+        for (const [c, p] of ends) {
+            if (c !== 'bb' && c !== 'tb') continue;
+            if (x(c, p) === null) issues.push(s.id + ': no 3D anchor for ' + c + ':' + p);
+            if (!rings.has(c + ':' + p)) issues.push(s.id + ': no clickable ring on ' + c + ':' + p);
+        }
+    }
+    if (!(x('bb', 'a63') < x('bb', 'a1'))) issues.push('line numbers must count up toward the T-board (left)');
+    const tbX = ['3V3', '5V0', 'GND', 'GPIO18', 'GPIO25', 'GPIO16', 'GPIO26'].map((p) => x('tb', p));
+    for (const tx of tbX) if (!(tx > x('bb', 'a63') - 3 && tx < x('bb', 'a40'))) issues.push('T-board pin outside lines 40-63: x=' + tx);
+    if (!(x('bb', 'j10') > Math.max(...tbX) && x('bb', 'j15') > Math.max(...tbX))) issues.push('lines 10/15 must be at the free end');
+    const pair = { '3V3': 0, '5V0': 0, GND: 2, GPIO18: 5, GPIO25: 10, GPIO16: 17, GPIO26: 18 }; // (header pin - 1) div 2
+    for (const [p, k] of Object.entries(pair)) {
+        const want = x('tb', '3V3') + k * 2.54;
+        if (Math.abs(x('tb', p) - want) > 0.01) issues.push('T-board ' + p + ' not at header pair ' + k);
+    }
+    return issues;
+}"""
+
+
+def check_svg_layout(page, sel, label):
+    return [f"{label}: {i}" for i in page.evaluate(SVG_LAYOUT_JS, sel)]
+
+
 def main():
     SHOTS.mkdir(exist_ok=True)
     env = os.environ.copy()
@@ -116,6 +200,34 @@ def main():
 
             # Act 3 Hero + 5V fault + 10-seed pass + Stamp check
             layout_issues += check_layout_geometry(page, "1440-act3")
+            layout_issues += [f"act3-3d: {i}" for i in page.evaluate(PLACEMENT_JS)]
+            # Act 3 wire map: every theme x every font, partly wired and fully wired; light + dark screenshots
+            for theme in ["atelier", "bubblegum", "aizome"]:
+                for font in ["theme", "opendyslexic", "atkinson"]:
+                    page.select_option("#theme-select", theme)
+                    page.select_option("#font-select", font)
+                    page.click("#blueprint-btn")
+                    page.wait_for_timeout(150)
+                    layout_issues += check_svg_layout(page, "#blueprint-svg-wrap svg", f"act3-wiremap-{theme}-{font}-partial")
+                    page.click("#close-blueprint")
+            page.click("#act3-wire-all")
+            page.wait_for_timeout(250)
+            for theme, shot in [("atelier", "light"), ("aizome", "dark")]:
+                page.select_option("#theme-select", theme)
+                for font in ["theme", "opendyslexic", "atkinson"]:
+                    page.select_option("#font-select", font)
+                    page.click("#blueprint-btn")
+                    page.wait_for_timeout(150)
+                    layout_issues += check_svg_layout(page, "#blueprint-svg-wrap svg", f"act3-wiremap-{theme}-{font}-wired")
+                    if font == "theme":
+                        page.screenshot(path=str(SHOTS / f"v1_act3_wiremap_{shot}.png"))
+                    page.click("#close-blueprint")
+                page.wait_for_timeout(300)
+                page.screenshot(path=str(SHOTS / f"v1_act3_workbench_{shot}.png"))
+            page.select_option("#theme-select", "atelier")
+            page.select_option("#font-select", "theme")
+            page.click("#act3-clear-wires")
+            page.wait_for_timeout(150)
             page.click("#act3-test-5v")
             page.wait_for_timeout(300)
             assert "3.3 V" in page.locator(".status-banner.fault").inner_text()

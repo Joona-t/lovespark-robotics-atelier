@@ -7,10 +7,13 @@
  * - Travel bounds [-64 mm, +38 mm], sonar face at +91.5 mm
  * - Miuzei MS18 saturating servo actuator (ctrlrange [-0.30, +0.30] rad, rate/lag dynamics)
  * - 25 Hz HC-SR04 ultrasonic sampling with 3.0 mm Gaussian noise
- * - Real BENCHMARK.md hardware defects:
- *     1) Backwards HC-SR04 (eyes facing away from ball)
- *     2) Beam v2 wall-stop (solid wall 19 mm in front of sensor blinds sonar) vs v3 post-stop
- *     3) Vernier sliding servo wall alignment ([-1, +2] mm seats MS18 horn)
+ * - Real hardware defects (BENCHMARK.md: Run 1 = beam v3 post stop, Run 2 = sliding servo wall):
+ *     1) Backwards HC-SR04 (eyes facing away from ball, 2026-11-14)
+ *     2) Beam v2 wall-stop (solid wall 19 mm in front of the sensor blinds the sonar, cad.py);
+ *        fixed by Run 1's beam v3 post stop
+ *     3) Servo horn 3-5 mm short of the beam recess (Run 1 #9); fixed by Run 2's sliding wall.
+ *        The modelled build (prints/ballbeam/assembly_check.json, T = 15.0) seats the horn at
+ *        vernier slide -1, 0 and +1 only.
  */
 
 export const BALLBEAM_SPEC = {
@@ -22,8 +25,17 @@ export const BALLBEAM_SPEC = {
   travelMinMm: -64.0,
   travelMaxMm: 38.0,
   sonarPosXMm: 91.5,
-  wallStopDistMm: 19.0, // BENCHMARK.md Run 1: beam v2 solid wall sat 19 mm in front of HC-SR04
+  wallStopDistMm: 19.0, // beam v2 (before Run 1): its solid wall sat 19 mm in front of the HC-SR04 (cad.py)
   tiltLimitRad: 0.30,
+  // Hobby-servo pulse: SG90-class ~0.5-2.5 ms over ~180 deg, 1.5 ms = centre. The MS18 is sold as a
+  // rebadged SG90 (PARTS.md); its own pulse range is [unverified] until measured.
+  servoPulseCentreMs: 1.5,
+  servoPulseMsPerRad: 2.0 / Math.PI, // 2.0 ms span / pi rad = 0.6366 ms per rad
+  // Horn-seated vernier slide steps for the modelled build (assembly_check.json, T = 15.0 -> [-1, 0, 1]).
+  hornSeatSlide: [-1, 1],
+  // Sonar range in this model: face at +91.5, ball edge at x + 20, travel -64..+38 -> 33.5..135.5 mm.
+  // (BENCHMARK Run 1 #2 predicted about 23..125 mm on the real beam; not yet measured.)
+  sonarRangeMm: [33.5, 135.5],
   servoMaxSpeedRadS: 4.8,
   servoNaturalFreq: 22.0,
   servoDampingRatio: 0.78,
@@ -48,6 +60,11 @@ function gaussianNoise(rng, std) {
   const u1 = Math.max(1e-7, rng());
   const u2 = rng();
   return std * Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+}
+
+/** True when the vernier slide seats the horn in the beam recess (assembly_check.json, T = 15.0). */
+export function hornSeatedAt(slide) {
+  return slide >= BALLBEAM_SPEC.hornSeatSlide[0] && slide <= BALLBEAM_SPEC.hornSeatSlide[1];
 }
 
 /**
@@ -76,17 +93,17 @@ export function runTwinSelfChecks({
       pass: beamVariant === 'v3_post',
       detail:
         beamVariant === 'v3_post'
-          ? 'Beam v3 post-stop clears the sonar cone: sensor reads ball from 23 mm to 125 mm.'
-          : 'FAIL (BENCHMARK Run 1): Beam v2 solid wall sits 19 mm in front of the HC-SR04 and blinds the sonar! Switch to Beam v3 (post stop).',
+          ? 'Beam v3 post stop (BENCHMARK Run 1) clears the sonar cone: the sensor reads the ball from 33.5 mm to 135.5 mm.'
+          : 'FAIL: Beam v2 solid wall sits 19 mm in front of the HC-SR04 and blinds the sonar! Switch to beam v3 (post stop, BENCHMARK Run 1).',
     },
     {
       id: 'vernier_horn_seat',
       label: 'Vernier servo wall seats MS18 horn',
-      pass: wallSlideMm >= -1 && wallSlideMm <= 2,
+      pass: hornSeatedAt(wallSlideMm),
       detail:
-        wallSlideMm < -1
-          ? `FAIL (BENCHMARK Run 1): Servo wall at ${wallSlideMm} mm leaves the MS18 horn short of the beam recess — beam cannot tilt!`
-          : wallSlideMm > 2
+        wallSlideMm < BALLBEAM_SPEC.hornSeatSlide[0]
+          ? `FAIL (BENCHMARK Run 1 #9): Servo wall at ${wallSlideMm} mm leaves the MS18 horn short of the beam recess — beam cannot tilt! Slide the wall (Run 2) to -1, 0 or +1.`
+          : wallSlideMm > BALLBEAM_SPEC.hornSeatSlide[1]
             ? `FAIL: Servo wall at +${wallSlideMm} mm pinches the MS18 horn against the beam face (mechanical bind).`
             : `Vernier slide at ${wallSlideMm >= 0 ? '+' : ''}${wallSlideMm} mm seats the MS18 horn cleanly (0.0 mm³ interference).`,
     },
@@ -101,7 +118,7 @@ export function runTwinSelfChecks({
         ? `Pi GPIO26 reads ${circuitResult.ballbeam.echoVoltage?.toFixed(2)} V (safe ≤ 3.3 V), TRIG GPIO16 & PWM GPIO18 live.`
         : circuitResult.faults?.length
           ? circuitResult.faults[0].message
-          : 'Complete all 10 breadboard wiring steps (divider + HC-SR04 + MS18 servo).',
+          : 'Complete all 12 breadboard wiring steps (2 rail jumpers + divider + HC-SR04 + MS18 servo).',
     });
   }
 
@@ -111,6 +128,12 @@ export function runTwinSelfChecks({
     total: checks.length,
     checks,
   };
+}
+
+/** Servo pulse (ms) for a beam tilt (rad), SG90-class mapping; tilt is clamped to the 0.30 rad limit. */
+export function servoPulseMsForTilt(tiltRad) {
+  const t = Math.max(-BALLBEAM_SPEC.tiltLimitRad, Math.min(BALLBEAM_SPEC.tiltLimitRad, tiltRad));
+  return BALLBEAM_SPEC.servoPulseCentreMs + t * BALLBEAM_SPEC.servoPulseMsPerRad;
 }
 
 /**
@@ -160,9 +183,9 @@ export class BallBeamSim {
     return Math.max(15, BALLBEAM_SPEC.sonarPosXMm - (this.ballX + BALLBEAM_SPEC.ballRadiusMm));
   }
 
-  /** Compute PWM pulse width (ms) for the MS18 servo (1.5 ms = level). */
+  /** PWM pulse width (ms) for the MS18 servo: 1.5 ms = level, +-0.30 rad = 1.5 +- 0.19 ms. */
   servoPulseMs() {
-    return 1.5 + (this.cmdTilt / BALLBEAM_SPEC.tiltLimitRad) * 0.5;
+    return servoPulseMsForTilt(this.cmdTilt);
   }
 
   /** Compute HC-SR04 ECHO pulse duration (µs): speed of sound 0.343 mm/µs round-trip. */
@@ -233,9 +256,9 @@ export class BallBeamSim {
         }
       }
 
-      // 2) Servo mechanical engagement (BENCHMARK.md Run 2 vernier wall!)
-      const hornSeated = this.wallSlideMm >= -1 && this.wallSlideMm <= 2;
-      const hornBound = this.wallSlideMm > 2;
+      // 2) Servo mechanical engagement (BENCHMARK.md Run 2 sliding wall; seats at -1..+1)
+      const hornSeated = hornSeatedAt(this.wallSlideMm);
+      const hornBound = this.wallSlideMm > BALLBEAM_SPEC.hornSeatSlide[1];
       if (this.powered && hornSeated) {
         const wn = BALLBEAM_SPEC.servoNaturalFreq;
         const z = BALLBEAM_SPEC.servoDampingRatio;
@@ -244,7 +267,9 @@ export class BallBeamSim {
           -BALLBEAM_SPEC.servoMaxSpeedRadS,
           Math.min(BALLBEAM_SPEC.servoMaxSpeedRadS, this.tiltVel + accel * h)
         );
-        this.tilt = Math.max(-0.35, Math.min(0.35, this.tilt + this.tiltVel * h));
+        const lim = BALLBEAM_SPEC.tiltLimitRad; // the beam never goes past the 0.30 rad servo range
+        this.tilt = Math.max(-lim, Math.min(lim, this.tilt + this.tiltVel * h));
+        if (Math.abs(this.tilt) >= lim && Math.sign(this.tiltVel) === Math.sign(this.tilt)) this.tiltVel = 0;
       } else if (hornBound) {
         // Bound mechanical jam — beam barely twitches
         this.tiltVel *= 0.85;

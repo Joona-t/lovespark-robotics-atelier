@@ -1817,6 +1817,9 @@ async function boot() {
     glideCamera,
     recomputeWorkbench,
     renderUI,
+    // read-only handles for scripts/verify_visual.py's 3D placement check
+    get workbenchHw() { return workbenchHw; },
+    BALLBEAM_WIRING_STEPS,
   };
 
   let last = performance.now();
