@@ -21,7 +21,6 @@ import { setCelTheme } from './render/celShader.js';
 import { buildAtelierRoom } from './scene/atelierRoom.js';
 import {
   buildInteractiveBoard,
-  buildCelHands,
   buildWorkbenchHardware,
 } from './scene/boards.js';
 import {
@@ -107,7 +106,6 @@ const state = {
   font: prefs.font || 'theme',
   panelCollapsed: false,
   autoOrbit: false,
-  handsVisible: true,
 
   // Craft Stamp Book (persisted locally!)
   completedActs: new Set(prefs.completedActs || []),
@@ -267,9 +265,6 @@ const boardStage = new THREE.Group();
 const robotStage = new THREE.Group();
 scene.add(workbenchStage, boardStage, robotStage);
 
-const celHands = buildCelHands();
-scene.add(celHands.group);
-
 let workbenchHw = null;
 let ballBeamTwin = null;
 const actTwins = {}; // act1, act2, act4, act5, act6, act7, act8
@@ -420,7 +415,6 @@ function selectAct(actId) {
   } else {
     glideCamera('hero');
   }
-  celHands.setVisible(state.handsVisible && (state.mode === 'boards' || (state.mode === 'workbench' && (actId === 'act0' || actId === 'act3'))));
   renderUI();
 }
 
@@ -433,10 +427,6 @@ function setMode(nextMode) {
   workbenchStage.visible = nextMode === 'workbench' || nextMode === 'campaign' || nextMode === 'grimoire';
   boardStage.visible = nextMode === 'boards';
   robotStage.visible = nextMode === 'robots';
-  celHands.setVisible(
-    state.handsVisible &&
-      (nextMode === 'boards' || (nextMode === 'workbench' && (state.activeAct === 'act0' || state.activeAct === 'act3')))
-  );
 
   const labelsLayer = document.getElementById('board-labels-layer');
   if (labelsLayer && nextMode !== 'boards') labelsLayer.innerHTML = '';
@@ -1352,15 +1342,7 @@ function bindWorkbenchEvents() {
     b.addEventListener('click', () => {
       const id = b.dataset.act3Step;
       if (state.placedAct3Steps.has(id)) state.placedAct3Steps.delete(id);
-      else {
-        state.placedAct3Steps.add(id);
-        const stepDef = BALLBEAM_WIRING_STEPS.find((x) => x.id === id);
-        const targetPin = stepDef?.wire?.to || stepDef?.resistor?.between?.[1];
-        if (targetPin && workbenchHw) {
-          const wp = workbenchHw.getWorldPos(targetPin[0], targetPin[1]);
-          if (wp) celHands.pointAt(wp, true);
-        }
-      }
+      else state.placedAct3Steps.add(id);
       audio.playClick(760); recomputeWorkbench(); renderUI();
     });
   });
@@ -1368,11 +1350,6 @@ function bindWorkbenchEvents() {
     const next = BALLBEAM_WIRING_STEPS.find((s) => !state.placedAct3Steps.has(s.id));
     if (next) {
       state.placedAct3Steps.add(next.id);
-      const targetPin = next.wire?.to || next.resistor?.between?.[1];
-      if (targetPin && workbenchHw) {
-        const wp = workbenchHw.getWorldPos(targetPin[0], targetPin[1]);
-        if (wp) celHands.pointAt(wp, true);
-      }
       audio.playClick(780); recomputeWorkbench(); renderUI();
     }
   });
@@ -1490,9 +1467,6 @@ function handleBoardPartPick(partId) {
   if (!activeBoardObj) return;
   const entry = activeBoardObj.partEntries.find((e) => e.def.id === partId);
   if (!entry) return;
-  const wp = new THREE.Vector3();
-  entry.mesh.getWorldPosition(wp);
-  celHands.pointAt(wp, true);
 
   if (state.boardAssembleActive) {
     const allDone = activeBoardObj.placePart(partId);
@@ -1640,8 +1614,6 @@ canvas.addEventListener('pointerup', (e) => {
     const hits = raycaster.intersectObjects(workbenchHw.pinMarkers, false);
     if (hits.length) {
       const u = hits[0].object.userData;
-      const wp = workbenchHw.getWorldPos(u.compId, u.pinName);
-      if (wp) celHands.pointAt(wp, true);
 
       if (state.probeMode && currentCircuitRes) {
         const res = currentCircuitRes.probe([u.compId, u.pinName], ['tb', 'GND']);
@@ -1705,13 +1677,6 @@ document.getElementById('orbit-toggle')?.addEventListener('click', (e) => {
   controls.autoRotateSpeed = 1.2;
   e.target.classList.toggle('active', state.autoOrbit);
   e.target.setAttribute('aria-pressed', String(state.autoOrbit));
-});
-document.getElementById('hands-toggle')?.addEventListener('click', (e) => {
-  state.handsVisible = !state.handsVisible;
-  celHands.setVisible(state.handsVisible && (state.mode === 'workbench' || state.mode === 'boards'));
-  e.target.textContent = state.handsVisible ? 'Cel Hands: On' : 'Cel Hands: Off';
-  e.target.classList.toggle('active', state.handsVisible);
-  e.target.setAttribute('aria-pressed', String(state.handsVisible));
 });
 
 const bpModal = document.getElementById('blueprint-modal');
@@ -1893,7 +1858,6 @@ async function boot() {
       updateBoardCalloutLabels();
     }
     atelierRoom?.update(t, camera, reducedMotionQuery.matches);
-    celHands.update(dt, t);
 
     renderer.render(scene, camera);
   }
