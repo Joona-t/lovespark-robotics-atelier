@@ -37,3 +37,34 @@
 
 
 
+
+## v1.2.1 (2026-12-10) — P01 Ball & Beam wiring matches Joona's real board
+
+Plan of record (not reopened): the narrated wiring video (`pi/ballbeam/video/narration.json`), `pi/ballbeam/wire_map.py` and `INVENTORY.md` in the Raspberry Pi project. Twin wiring file `prints/twin/ballbeam/wiring.json` rewritten to the same plan (old one kept beside it as `wiring_v2_rows52.json`); the Atelier copy is `public/assets/twins/ballbeam.json` → `wiring`.
+
+### Bugs Fixed
+1. **Act 3 steps mixed two layouts (`src/sim/circuit.js` `BALLBEAM_WIRING_STEPS`, `src/ui/blueprints.js`):**
+   - *Symptom:* Steps used rows 52/56/60 from the old twin file, with a single "i56 → −T60 2000 Ω" leg labelled as "two 1 kΩ (or one 2 kΩ)"; the wire map drew columns 52/56.
+   - *Root Cause:* The steps were copied from the superseded rows-50-60 `wiring.json` (three 1 kΩ resistors, before the kit's ten 2 kΩ were found) and partly edited toward the video, so neither layout was followed.
+   - *Fix:* 12 steps in the narrated order: T-board 5V0 → + rail, T-board GND → − rail, 1 kΩ j10 → j15, 2 kΩ i15 → − rail, line 15 (f15) → GPIO26, VCC → + rail, GND → − rail, TRIG → GPIO16, ECHO → line 10 (f10), servo brown/red/orange → − rail / + rail / GPIO18. Hole letters are not given by the video ("any free hole in the line works"); f/i/j on the top half (rows f-j, next to the top rails) are a choice, said so in the steps and `wiring.json`. Wire map SVG redrawn to the same plan.
+2. **3D breadboard numbered the wrong way (`src/scene/boards.js` `colX`):**
+   - *Root Cause:* Columns counted up away from the T-board; Joona's board counts up toward it (verified on the LCD build, `wire_map.py`).
+   - *Fix:* `colX(k) = (32 − k) · 2.54`; T-board seated over lines ~43-63; clickable rings derived from the holes the steps name (no hard-coded column list).
+3. **Rails powered with no jumpers (`evaluateCircuit` `tboardPowerRails ?? true`):**
+   - *Root Cause:* The solver assumed the T-board feeds the rails; it does not (`wire_map.py` step 1, narration s02).
+   - *Fix:* Default `false`; the two jumper steps power the rails. Act 0 gained a "T-board GND → top − rail" step for its LED cathode.
+4. **4-band resistor colours (`RESISTOR_BANDS`, boards.js fallback):** the kit's resistors are blue 5-band. Now 1k brown-black-black-brown(-brown), 2k red-black-black-brown(-brown), and the 3D bands are drawn as 4 + tolerance.
+5. **Invented T-board pin row (`boards.js` tbPins):** GPIO18/16/26 were drawn side by side. Now placed by real 40-pin header number (3V3 1, 5V0 2, GND 6, GPIO18 12, GPIO25 22, GPIO16 36, GPIO26 37), pairs along the T-board at 2.54 mm. Which row is odd and that pin 1 is at the ribbon end are marked [unverified] against the T-board silkscreen.
+6. **ECHO pin ring in the 3V3 colour while labelled 5 V (`ballbeamTwin.js`):** new `sig5` role colour for 5 V signals.
+7. **Servo pulse mapping (`ballbeam_physics.js` `servoPulseMs`):** was 1.5 + (tilt/0.30)·0.5 ms (±0.30 rad → 1.0/2.0 ms). SG90-class is ~0.5-2.5 ms over ~180°, so ±0.30 rad ≈ 1.5 ± 0.19 ms; MS18 range marked [unverified]. Beam tilt now clamps at the 0.30 rad limit (was 0.35).
+8. **Horn seated for slide −1..+2:** the modelled build (`prints/ballbeam/assembly_check.json`, T = 15.0) seats at −1, 0, +1 only. One `hornSeatedAt()` used by the self-check and the sim.
+9. **Axle labelled M3x16 (`ballbeamTwin.js`):** now the real M3x20 self-tapping screw: head on the 6 mm far upright's outer face (y 22), through the 3.4 hole and 1 mm gap, 13 mm into the beam's 2.7 pilot (14 deep).
+10. **Servo screws and horn tip:** 2× M2x12 with heads and M2 nuts on the wall's inner face; horn arm ends at x = 16.5 (lab/parts.py HORN, same as the recess), not 17.4.
+11. **Run labels and sonar range:** BENCHMARK Run 1 = beam v3 post stop, Run 2 = sliding wall; the v2 wall is the defect Run 1 replaced, the short horn is Run 1 #9. Sonar range in the model 33.5-135.5 mm.
+
+### Checks added (each fails on e70bb8b)
+- `tests/sim.test.mjs`: 6 new tests (steps = `wiring.json` holes/GPIOs/ohms; 5-band colours; 3.2-3.4 V on line 15 and GPIO26; rails float without the jumper steps; horn seats at exactly −1..+1; pulse 1.5 ± 0.19 ms at ±0.30 rad and tilt never past 0.30). On e70bb8b's code 7 of 19 fail (the 6 new + the updated divider probe); on this branch 19/19 pass.
+- `scripts/verify_visual.py`: Act 3 3D placement check (every step hole has an anchor and a ring, lines count up toward the T-board, lines 10/15 at the free end, T-board pins in header order) and an SVG layout check of the wire map (text on text, text outside the viewBox, a line or dot across text) over 3 themes × 3 fonts, partly and fully wired, plus Act 3 light/dark screenshots. The shipped e70bb8b wire map fails it: 16 issues under OpenDyslexic (text past the viewBox, overlaps), 1 under Atkinson ("GPIO" on "16"); the new map: 0.
+
+### Not done
+- The twin viewer (`prints/twin/viewer.html`) still numbers columns away from the T-board and has no `tb` anchors, so its "every wire end found" check cannot pass for T-board ends (true before this change too).

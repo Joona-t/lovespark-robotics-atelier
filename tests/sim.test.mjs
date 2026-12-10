@@ -10,6 +10,20 @@ import {
   runTwinSelfChecks,
   runAcceptanceBenchmark,
 } from '../src/sim/ballbeam_physics.js';
+import { readFileSync } from 'node:fs';
+import { RESISTOR_BANDS } from '../src/sim/circuit.js';
+
+// The Atelier's copy of prints/twin/ballbeam/wiring.json (plan of record: the narrated wiring video).
+const TWIN = JSON.parse(readFileSync(new URL('../public/assets/twins/ballbeam.json', import.meta.url), 'utf8'));
+const PLAN = TWIN.wiring;
+const stepWires = (steps = BALLBEAM_WIRING_STEPS) => steps.filter((s) => s.type === 'wire').map((s) => s.wire);
+const stepResistors = (steps = BALLBEAM_WIRING_STEPS) => steps.filter((s) => s.type === 'resistor').map((s) => s.resistor);
+const endKey = (e) => e.join(':');
+const wireKey = (a, b) => [endKey(a), endKey(b)].sort().join(' <-> ');
+const lineOf = (hole) => {
+  const m = /^[a-j](\d+)$/.exec(hole);
+  return m ? Number(m[1]) : null;
+};
 import {
   evaluateAct1Beacon,
   evaluateRoommate,
@@ -33,7 +47,7 @@ test('Circuit solver: complete Ball & Beam wiring passes with safe 3.33 V on GPI
   assert.equal(res.ballbeam.ready, true);
   assert.ok(Math.abs(res.ballbeam.echoVoltage - 3.33) < 0.05, `Expected ~3.33V, got ${res.ballbeam.echoVoltage}`);
   // Multimeter probe check
-  const m = res.probe(['bb', 'g56'], ['bb', '-T55']);
+  const m = res.probe(['bb', 'f15'], ['bb', '-T40']);
   assert.ok(Math.abs(m.volts - 3.33) < 0.05);
 });
 
@@ -48,7 +62,11 @@ test('Circuit solver: catches real 5V ECHO straight into 3.3V Pi GPIO26 (no divi
 
 test('Circuit solver: catches direct + to - rail short circuit', () => {
   const res = evaluateCircuit({
-    wires: [{ id: 'short', from: ['bb', '+T10'], to: ['bb', '-T10'] }],
+    wires: [
+      { id: 'p1', from: ['tb', '5V0'], to: ['bb', '+T40'] },
+      { id: 'p2', from: ['tb', 'GND'], to: ['bb', '-T40'] },
+      { id: 'short', from: ['bb', '+T10'], to: ['bb', '-T10'] },
+    ],
   });
   assert.equal(res.ok, false);
   assert.ok(res.faults.some((f) => f.code === 'short_circuit'));
@@ -76,6 +94,7 @@ test('Circuit solver: Act 0 LED passes with 220 ohm resistor and fails without r
   // Without resistor: direct 3V3 -> LED anode -> GND must fail overcurrent!
   const noRes = evaluateCircuit({
     wires: [
+      { id: 'w0', from: ['tb', 'GND'], to: ['bb', '-T40'] },
       { id: 'w1', from: ['tb', '3V3'], to: ['bb', 'a24'] },
       { id: 'w2', from: ['bb', 'a26'], to: ['bb', '-T26'] },
     ],
@@ -97,7 +116,7 @@ test('Circuit solver: Act 0 LED passes with 220 ohm resistor and fails without r
   assert.ok(revRes.faults.some((f) => f.code === 'led_reversed'));
 });
 
-test('Twin self-check: catches all 3 real BENCHMARK.md defects (backwards sonar, v2 wall, vernier wall)', () => {
+test('Twin self-check: catches the 3 real defects (backwards sonar, v2 wall stop, horn short of the recess)', () => {
   const bad1 = runTwinSelfChecks({ sensorFacing: 'outward', beamVariant: 'v3_post', wallSlideMm: 0 });
   assert.equal(bad1.allPass, false);
   assert.equal(bad1.checks.find((c) => c.id === 'sonar_orientation').pass, false);
@@ -130,7 +149,7 @@ test('Ball & Beam physics: default PID beats 3.1 mm tolerance across ALL 10 nois
     `Expected 10/10 seeds within 3.1 mm, got ${passBench.passedSeeds}/10 (worst ${passBench.worstErrMm} mm, mean ${passBench.meanErrMm} mm)`
   );
 
-  // Real BENCHMARK Run 1 defect: beam v2 wall blinds sonar -> must FAIL acceptance test!
+  // Beam v2's wall stop (replaced by BENCHMARK Run 1's v3 post stop) blinds the sonar -> must FAIL!
   const wallFail = runAcceptanceBenchmark({
     kp: 0.0028,
     ki: 0.00015,
@@ -219,4 +238,102 @@ test('Act 7 Mushroom Walker & Act 8 Twin Catch: stall torque < 19%, analytical 2
   const catchSim = new TwinCatchSim();
   for (let i = 0; i < 200; i++) catchSim.step(0.02);
   assert.ok(catchSim.catches >= 2, `Expected >= 2 catches in 4s rally, got ${catchSim.catches}`);
+});
+
+// ---- P01 wiring matches Joona's real board (plan of record: narrated video / wire_map.py) ----
+
+test('P01 plan: every Atelier step matches wiring.json (holes, GPIOs, resistor values)', () => {
+  const planWires = PLAN.wires.map((w) => wireKey(w.from, w.to)).sort();
+  const atelierWires = stepWires().map((w) => wireKey(w.from, w.to)).sort();
+  assert.deepEqual(atelierWires, planWires, 'wire endpoints differ from wiring.json');
+
+  const planRes = PLAN.components
+    .filter((c) => c.kind === 'resistor')
+    .map((c) => `${c.ohms} ${wireKey(c.between[0], c.between[1])}`)
+    .sort();
+  const atelierRes = stepResistors().map((r) => `${r.ohms} ${wireKey(r.between[0], r.between[1])}`).sort();
+  assert.deepEqual(atelierRes, planRes, 'resistor holes or values differ from wiring.json');
+
+  const gpios = new Set(stepWires().flatMap((w) => [w.from, w.to]).filter(([c, p]) => c === 'tb' && p.startsWith('GPIO')).map(([, p]) => p));
+  assert.deepEqual([...gpios].sort(), ['GPIO16', 'GPIO18', 'GPIO26']);
+
+  // The narrated layout itself: 1k line 10 -> line 15, 2k line 15 -> - rail, ECHO -> line 10, line 15 -> GPIO26,
+  // TRIG -> GPIO16, orange -> GPIO18, and the two T-board -> rail jumpers.
+  const r1 = stepResistors().find((r) => r.ohms === 1000);
+  const r2 = stepResistors().find((r) => r.ohms === 2000);
+  assert.deepEqual(r1.between.map(([, h]) => lineOf(h)).sort((a, b) => a - b), [10, 15]);
+  assert.equal(lineOf(r2.between[0][1]), 15);
+  assert.match(r2.between[1][1], /^-T\d+$/);
+  const to = (comp, pin) => stepWires().find((w) => endKey(w.from) === `${comp}:${pin}` || endKey(w.to) === `${comp}:${pin}`);
+  const other = (w, comp, pin) => (endKey(w.from) === `${comp}:${pin}` ? w.to : w.from);
+  assert.equal(lineOf(other(to('sonar', 'ECHO'), 'sonar', 'ECHO')[1]), 10);
+  assert.equal(lineOf(other(to('tb', 'GPIO26'), 'tb', 'GPIO26')[1]), 15);
+  assert.deepEqual(other(to('sonar', 'TRIG'), 'sonar', 'TRIG'), ['tb', 'GPIO16']);
+  assert.deepEqual(other(to('servo', 'SIG'), 'servo', 'SIG'), ['tb', 'GPIO18']);
+  assert.match(other(to('tb', '5V0'), 'tb', '5V0')[1], /^\+T\d+$/);
+  assert.match(other(to('tb', 'GND'), 'tb', 'GND')[1], /^-T\d+$/);
+  // Divider holes on the top half (rows f-j, next to the top rails), all in one line strip each
+  for (const h of [...r1.between, r2.between[0]].map(([, hole]) => hole)) assert.match(h, /^[f-j]\d+$/);
+});
+
+test('P01 plan: kit resistors are blue 5-band (1k brown-black-black-brown, 2k red-black-black-brown)', () => {
+  assert.deepEqual(RESISTOR_BANDS[1000].slice(0, 4), ['brown', 'black', 'black', 'brown']);
+  assert.deepEqual(RESISTOR_BANDS[2000].slice(0, 4), ['red', 'black', 'black', 'brown']);
+  for (const c of PLAN.components.filter((x) => x.kind === 'resistor')) {
+    assert.deepEqual(c.bands, RESISTOR_BANDS[c.ohms], `wiring.json bands for ${c.id}`);
+  }
+});
+
+test('P01 plan: the divider puts 3.2-3.4 V on line 15 and GPIO26 with the real plan', () => {
+  const res = evaluateCircuit({ wires: stepWires(), resistors: stepResistors(), checkRoommatePins: true, mode: 'ballbeam' });
+  assert.equal(res.ok, true, JSON.stringify(res.faults));
+  const line15 = res.voltageOf('bb', 'f15');
+  assert.ok(line15 !== null && line15 >= 3.2 && line15 <= 3.4, `line 15 = ${line15} V`);
+  assert.ok(res.ballbeam.echoVoltage >= 3.2 && res.ballbeam.echoVoltage <= 3.4, `GPIO26 = ${res.ballbeam.echoVoltage} V`);
+  assert.equal(res.voltageOf('bb', 'j10'), 5.0, 'line 10 carries the 5 V echo pulse');
+  assert.equal(res.ballbeam.ready, true);
+});
+
+test('P01 plan: the rails stay unpowered until the two T-board jumper steps are placed', () => {
+  const ids = new Set(BALLBEAM_WIRING_STEPS.map((s) => s.id));
+  assert.ok(ids.has('step_p1') && ids.has('step_p2'), 'missing the 5V0 / GND jumper steps');
+  const noJumpers = BALLBEAM_WIRING_STEPS.filter((s) => s.id !== 'step_p1' && s.id !== 'step_p2');
+  const res = evaluateCircuit({ wires: stepWires(noJumpers), resistors: stepResistors(noJumpers), mode: 'ballbeam' });
+  assert.equal(res.voltageOf('bb', '+T20'), null, '+ rail must float without jumper 1');
+  assert.equal(res.ballbeam.sonarPowered, false);
+  assert.equal(res.ballbeam.servoOk, false);
+  assert.equal(res.ballbeam.ready, false);
+  const only5v = BALLBEAM_WIRING_STEPS.filter((s) => s.id !== 'step_p2');
+  assert.equal(evaluateCircuit({ wires: stepWires(only5v), resistors: stepResistors(only5v) }).ballbeam.ready, false);
+});
+
+test('P01 mechanics: the horn seats at vernier slide -1, 0, +1 only (assembly_check.json, T = 15.0)', () => {
+  const seated = [];
+  for (let slide = -4; slide <= 4; slide++) {
+    const chk = runTwinSelfChecks({ sensorFacing: 'inward', beamVariant: 'v3_post', wallSlideMm: slide });
+    if (chk.checks.find((c) => c.id === 'vernier_horn_seat').pass) seated.push(slide);
+  }
+  assert.deepEqual(seated, [-1, 0, 1]);
+  // The sim agrees: at +2 the horn binds and the beam cannot follow a tilt command.
+  const sim = new BallBeamSim({ wallSlideMm: 2, initialBallMm: 0 });
+  for (let i = 0; i < 50; i++) sim.step(0.02, false, 0.25);
+  assert.ok(Math.abs(sim.tilt) < 0.01, `slide +2 must not tilt, got ${sim.tilt}`);
+});
+
+test('P01 servo: pulse at +-0.30 rad is 1.5 +- 0.19 ms (SG90-class), and the beam never passes 0.30 rad', () => {
+  const sim = new BallBeamSim();
+  sim.cmdTilt = 0;
+  assert.ok(Math.abs(sim.servoPulseMs() - 1.5) < 1e-9);
+  sim.cmdTilt = 0.30;
+  assert.ok(Math.abs(sim.servoPulseMs() - 1.69) <= 0.02, `+0.30 rad -> ${sim.servoPulseMs()} ms`);
+  sim.cmdTilt = -0.30;
+  assert.ok(Math.abs(sim.servoPulseMs() - 1.31) <= 0.02, `-0.30 rad -> ${sim.servoPulseMs()} ms`);
+
+  const s2 = new BallBeamSim({ initialBallMm: 0 });
+  let maxTilt = 0;
+  for (let i = 0; i < 200; i++) {
+    s2.step(0.02, false, i < 100 ? 0.30 : -0.30);
+    maxTilt = Math.max(maxTilt, Math.abs(s2.tilt));
+  }
+  assert.ok(maxTilt <= 0.30 + 1e-9, `beam reached ${maxTilt} rad`);
 });

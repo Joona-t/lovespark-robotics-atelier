@@ -2,7 +2,7 @@
  * Real 1-of-1 Digital Twin Builder for Joona's Ball & Beam (P01) + Robot Lab Fleet (P02-P10).
  *
  * Uses the exact packed CAD STLs exported by tools/import_robot_lab.py with welded smooth normals:
- * - beam_v3_post.stl (post stop) AND beam_v2_printed_wall.stl (wall stop — reproduces BENCHMARK Run 1!)
+ * - beam_v3_post.stl (post stop, BENCHMARK Run 1) AND beam_v2_printed_wall.stl (the wall stop Run 1 replaced)
  * - stand.stl (dovetail stand v3) + servo_wall.stl (sliding vernier servo wall — BENCHMARK Run 2!)
  * - Miuzei MS18 micro servo + HC-SR04 ultrasonic sensor with acoustic ray-cone visualization
  * - 40 mm orange TPU honeycomb ball with realistic rolling spin
@@ -43,10 +43,19 @@ export function buildBallBeamTwin(twinData, registerPin) {
   const servoTabs = makeCelMesh(new THREE.BoxGeometry(12.2, 2.5, 32.3), { color: 0x1e529a, rimStrength: 0.22 }, 0.42);
   servoTabs.position.set(0, 3.2, 0);
   servoGroup.add(servoTabs);
+  // 2x M2x12 (INVENTORY.md: "servo 2x M2x12 + nuts"): head on the ear's outer face (local y 1.95),
+  // shank through the 2.5 mm ear and the 6 mm wall (wall inner face at local y 10.45), M2 nut there.
+  // Shank ends at local 13.95 = world y -18.6, 3.6 mm short of the beam face (y -15).
   for (const tz of [-13.9, 13.9]) {
-    const screw = makeCelMesh(new THREE.CylinderGeometry(1.5, 1.5, 8.5, 10), { color: 0x9aa4b2 }, 0.25);
-    screw.position.set(0, 6.2, tz);
+    const head = makeCelMesh(new THREE.CylinderGeometry(1.9, 1.9, 1.3, 12), { color: 0x8d97a6 }, 0.25);
+    head.position.set(0, 1.3, tz); // local y 0.65..1.95
+    servoGroup.add(head);
+    const screw = makeCelMesh(new THREE.CylinderGeometry(1.0, 1.0, 12.0, 10), { color: 0x9aa4b2 }, 0.25);
+    screw.position.set(0, 7.95, tz); // local y 1.95..13.95
     servoGroup.add(screw);
+    const nut = makeCelMesh(new THREE.CylinderGeometry(2.3, 2.3, 1.6, 6), { color: 0xb3bcc8 }, 0.25);
+    nut.position.set(0, 11.25, tz); // local y 10.45..12.05, seated on the wall's inner face
+    servoGroup.add(nut);
   }
 
   // Output gear boss + white spline shaft reaching cleanly along +Y straight onto the pivot axis (z = +5.3 -> world z = 50.0!)
@@ -66,21 +75,27 @@ export function buildBallBeamTwin(twinData, registerPin) {
   hornHub.position.set(0, -1.0, 0); // mates hub to spline shaft & seats into beam bore
   servoHorn.add(hornHub);
 
-  // Single-arm horn extending along +X (16.5 mm long x 1.8 mm thick Y x 5.6 mm tall Z) matching C.horn_cut((1,0,0))!
-  const hornArm = makeCelMesh(new THREE.BoxGeometry(16.5, 1.8, 5.6), { color: 0xf9f5eb, rimStrength: 0.22 }, 0.32);
-  hornArm.position.set(6.4, 0, 0); // extends from hub out along +X inside the beam's horizontal horn recess!
+  // Single-arm horn along +X, lab/parts.py HORN: arm_l 16.5 from the hub centre, arm_w 5.6, arm_t 1.6,
+  // the same extent as C.horn_cut's recess (x 0..16.5). Straight part x 0..13.7 + round tip r 2.8
+  // centred at 13.7, so the arm ends at exactly x = 16.5.
+  const hornArm = makeCelMesh(new THREE.BoxGeometry(13.7, 1.6, 5.6), { color: 0xf9f5eb, rimStrength: 0.22 }, 0.32);
+  hornArm.position.set(6.85, 0, 0);
   servoHorn.add(hornArm);
 
-  const hornTip = makeCelMesh(new THREE.CylinderGeometry(2.8, 2.8, 1.8, 14), { color: 0xf9f5eb }, 0.28);
-  hornTip.position.set(14.6, 0, 0);
+  const hornTip = makeCelMesh(new THREE.CylinderGeometry(2.8, 2.8, 1.6, 14), { color: 0xf9f5eb }, 0.28);
+  hornTip.position.set(13.7, 0, 0);
   servoHorn.add(hornTip);
 
-  // Stainless steel M3x16 pivot axle screw on the opposite (+Y) stand ear (world y = +9.0..+23.0 -> stops cleanly before the y=+8 ball groove!)
-  const pivotAxle = makeCelMesh(new THREE.CylinderGeometry(1.5, 1.5, 14.0, 12), { color: 0xa6b0be, rimStrength: 0.3 }, 0.3);
-  pivotAxle.position.set(0, 16.0, 50.0);
+  // Pivot axle: M3x20 self-tapping screw (INVENTORY.md "axle M3x20"). cad.py: far upright inner face at
+  // y = BEAM_W/2 + 1 = 16 (1 mm gap to the beam face at y = 15), upright 6 mm thick (outer face y = 22)
+  // with a free 3.4 mm hole; beam pilot d 2.7, 14 deep (y 1..15). Head on the outer face, shank
+  // y 22 -> 2: 7 mm through upright + gap, 13 mm self-tapped into the 14 mm pilot.
+  const AXLE_LEN = 20.0;
+  const pivotAxle = makeCelMesh(new THREE.CylinderGeometry(1.5, 1.5, AXLE_LEN, 12), { color: 0xa6b0be, rimStrength: 0.3 }, 0.3);
+  pivotAxle.position.set(0, 22.0 - AXLE_LEN / 2, 50.0); // y 2..22
   root.add(pivotAxle);
-  const axleHead = makeCelMesh(new THREE.CylinderGeometry(2.8, 2.8, 3.0, 14), { color: 0x8d97a6, rimStrength: 0.3 }, 0.32);
-  axleHead.position.set(0, 23.5, 50.0);
+  const axleHead = makeCelMesh(new THREE.CylinderGeometry(2.75, 2.75, 3.0, 14), { color: 0x8d97a6, rimStrength: 0.3 }, 0.32);
+  axleHead.position.set(0, 23.5, 50.0); // y 22..25, on the upright's outer face
   root.add(axleHead);
 
   // Register servo wire endpoints on the MS18 lead bundle!
@@ -140,7 +155,7 @@ export function buildBallBeamTwin(twinData, registerPin) {
   if (registerPin) {
     registerPin('sonar', 'VCC', sonarGroup, new THREE.Vector3(0, 4.5, -14), 'HC-SR04 VCC (5V)', '5V', true);
     registerPin('sonar', 'TRIG', sonarGroup, new THREE.Vector3(0, 1.5, -14), 'HC-SR04 TRIG', 'sig', true);
-    registerPin('sonar', 'ECHO', sonarGroup, new THREE.Vector3(0, -1.5, -14), 'HC-SR04 ECHO (5V!)', '3V3', true);
+    registerPin('sonar', 'ECHO', sonarGroup, new THREE.Vector3(0, -1.5, -14), 'HC-SR04 ECHO (5 V signal: into line 10 only)', 'sig5', true);
     registerPin('sonar', 'GND', sonarGroup, new THREE.Vector3(0, -4.5, -14), 'HC-SR04 GND', 'GND', true);
   }
 
