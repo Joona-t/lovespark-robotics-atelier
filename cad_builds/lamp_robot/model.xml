@@ -1,0 +1,48 @@
+<mujoco model="lovespark_lamp_robot">
+  <compiler angle="radian" meshdir="stl" autolimits="true"/>
+  <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81"/>
+  <asset>
+    <mesh name="base_plate" file="base_plate.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="turret_yoke" file="turret_yoke.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="lower_arm" file="lower_arm.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="upper_arm" file="upper_arm.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="head_housing" file="head_housing.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="lamp_shade_diffuser" file="lamp_shade_diffuser.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+  </asset>
+  <worldbody>
+    <geom name="desk" type="plane" size="1 1 0.05" friction="0.95 0.01 0.001"/>
+    <body name="lamp_base" pos="0 0 0.006">
+      <freejoint name="base_free"/>
+      <!-- Effective printed PETG density (42% fill + 4 walls ~ 540 kg/m^3) + 150g ballast/bearing/Pi hardware -->
+      <geom name="base_mesh" type="mesh" mesh="base_plate" density="540" contype="0" conaffinity="0"/>
+      <geom name="base_col" type="cylinder" size="0.066 0.009" pos="0 0 0.009" mass="0.22" friction="0.95 0.01 0.001"/>
+      <body name="turret" pos="0 0 0.018">
+        <joint name="base_yaw" type="hinge" axis="0 0 1" range="-2.6 2.6" damping="0.04"/>
+        <geom type="mesh" mesh="turret_yoke" density="540" contype="0" conaffinity="0"/>
+        <geom type="box" size="0.02 0.01 0.02" pos="0 0 0.028" mass="0.055" contype="0" conaffinity="0"/> <!-- 15 kg servo -->
+        <body name="shoulder_arm" pos="0 0 0.042">
+          <joint name="shoulder_pitch" type="hinge" axis="0 1 0" range="-0.9 0.9" damping="0.05"/>
+          <geom type="mesh" mesh="lower_arm" pos="0 0 0.0675" euler="0 1.5708 0" density="540" contype="0" conaffinity="0"/>
+          <body name="elbow_arm" pos="0 0 0.135">
+            <joint name="elbow_pitch" type="hinge" axis="0 1 0" range="-1.4 1.4" damping="0.03"/>
+            <geom type="mesh" mesh="upper_arm" pos="0.06 0 0" density="540" contype="0" conaffinity="0"/>
+            <body name="head" pos="0.120 0 0">
+              <joint name="head_pan" type="hinge" axis="0 0 1" range="-1.2 1.2" damping="0.01"/>
+              <joint name="head_tilt" type="hinge" axis="0 1 0" range="-0.8 0.8" damping="0.01"/>
+              <geom type="mesh" mesh="head_housing" euler="0 1.5708 0" density="540" contype="0" conaffinity="0"/>
+              <geom type="mesh" mesh="lamp_shade_diffuser" pos="0.016 0 0" euler="0 1.5708 0" density="540" contype="0" conaffinity="0"/>
+              <geom name="head_electronics" type="box" size="0.012 0.012 0.008" pos="0.005 0 0" mass="0.028" contype="0" conaffinity="0"/>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="act_yaw" joint="base_yaw" kp="4.5" kv="0.25" forcerange="-1.47 1.47"/>
+    <position name="act_shoulder" joint="shoulder_pitch" kp="8.0" kv="0.45" forcerange="-1.47 1.47"/>
+    <position name="act_elbow" joint="elbow_pitch" kp="4.0" kv="0.25" forcerange="-0.95 0.95"/>
+    <position name="act_head_pan" joint="head_pan" kp="1.2" kv="0.08" forcerange="-0.18 0.18"/>
+    <position name="act_head_tilt" joint="head_tilt" kp="1.2" kv="0.08" forcerange="-0.18 0.18"/>
+  </actuator>
+</mujoco>

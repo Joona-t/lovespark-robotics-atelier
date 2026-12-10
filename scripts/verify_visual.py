@@ -171,6 +171,32 @@ def main():
             layout_issues += check_layout_geometry(page, "1440-boards-labels")
             page.screenshot(path=str(SHOTS / "v1_boards_pi5_labels.png"))
 
+            # Robots (16): Bambu Lab A1 Print Lab (all 5 MuJoCo-verified builds + STL download links!)
+            page.click("[data-mode='robots']")
+            page.wait_for_timeout(850)
+            layout_issues += check_layout_geometry(page, "1440-robots-bambu-lamp")
+            assert page.locator(".print-part-dl").count() >= 5, "Expected downloadable STL links on Lamp Robot"
+            page.screenshot(path=str(SHOTS / "v1_bambu_lamp_robot.png"))
+
+            # Check ESP-Drone P10 + Roommate Kit + Amanita P11 + Catch Cup in Bambu A1 Print Lab!
+            page.click("[data-pick-bambu='esp_drone_p10']")
+            page.wait_for_timeout(700)
+            page.screenshot(path=str(SHOTS / "v1_bambu_esp_drone.png"))
+            page.click("[data-pick-bambu='roommate_enclosure']")
+            page.wait_for_timeout(700)
+            page.screenshot(path=str(SHOTS / "v1_bambu_roommate.png"))
+            page.click("[data-pick-bambu='amanita_walker']")
+            page.wait_for_timeout(700)
+            page.screenshot(path=str(SHOTS / "v1_bambu_amanita.png"))
+            page.click("[data-pick-bambu='catch_cup']")
+            page.wait_for_timeout(700)
+            page.screenshot(path=str(SHOTS / "v1_bambu_catch_cup.png"))
+
+            # Verify switching to Robot Lab (11) works cleanly
+            page.click("[data-robot-col='fleet']")
+            page.wait_for_timeout(600)
+            layout_issues += check_layout_geometry(page, "1440-robots-fleet")
+
             # Aizome Night + OpenDyslexic on Act 8 Catch Finale!
             page.select_option("#theme-select", "aizome")
             page.select_option("#font-select", "opendyslexic")

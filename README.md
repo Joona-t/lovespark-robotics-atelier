@@ -1,8 +1,15 @@
-# LoveSpark Robotics Atelier (v1.0.0)
+# LoveSpark Robotics Atelier (v1.1.0)
 
-A free, local-first, MIT-licensed **Bandai Namco × Studio Ghibli cozy 3D robotics learning game** built directly on Joona's real Robot Lab CAD/MuJoCo twins, Raspberry Pi 5 + Miuzei kit hardware roadmap, `@0xKapri`'s interactive 3D workbench, and Google's **Gemini 4 Hydrogen** vision-to-action robotics paradigm.
+A free, local-first, MIT-licensed **Bandai Namco × Studio Ghibli cozy 3D robotics learning game & Bambu Lab A1 Printable CAD Studio** built directly on Joona's real Robot Lab CAD/MuJoCo twins, Raspberry Pi 5 + Miuzei kit hardware roadmap, `@0xKapri`'s interactive 3D workbench, and Google's **Gemini 4 Hydrogen** vision-to-action robotics paradigm.
 
-## Ship-Ready Feature Set (v1.0.0)
+## Ship-Ready Feature Set (v1.1.0)
+
+- **Bambu Lab A1 Print Lab (5 Full MuJoCo-Verified Builds, 25 Ready-to-Slice STLs):** Built specifically for **PETG Basic**, **PETG Translucent**, and **TPU 95A** (`256 × 256 × 256 mm` bed, **zero supports**, strict `stl_check.py` pass + real **MuJoCo 4.1** physics pass + proven failure controls + quick Fit Coupons first!). Inspect every build in cel-shaded 3D with Exploded View and click **STL** to download straight from the `Robots (16)` tab — full slicing guide in [`cad_builds/BAMBU_A1_PRINT_GUIDE.md`](cad_builds/BAMBU_A1_PRINT_GUIDE.md):
+  1. **Desk Lamp Robot (8 STLs)** — weighted PETG base, 45° diamond-bore yoke, flat arms, Camera Module 3 + WS2812 ring head, glowing translucent PETG diffuser shade, 4 TPU desk pads (`540.3 g`, `2.4°` tilt, `4.1%` shoulder / `15.4%` MG90S stall, `0.34°` nod error).
+  2. **ESP-Drone P10 Micro Quad (5 STLs)** — `13.8 g` translucent PETG 80 mm guarded frame, TPU 95A gyro damping tray, underslung TPU 1S BT2.0 LiPo cradle, TPU wall bumpers (`58.9 g` AUW, **`2.44` T/W**, `3.8 mm` hover RMS, `0.0°` upright landing).
+  3. **Roommate Back Cover, Pi 5 Sled & Anti-Tip TPU Ski-Feet (4 STLs)** — translucent teal back cover, `58 × 49 mm` Pi 5 sled, and `96 mm` anti-tip TPU ski-feet (`0.04°` tilt, `0.55 mm` slide on `2.2 N` nose tap).
+  4. **Amanita muscaria Mushroom Walker Shell & Grip Boot Soles (5 STLs)** — featherlight `27.9 g` ≤43° red translucent PETG cap + zero-AMS-waste white spots + spoked glowing gills + TPU grip soles (recovers from `11.5°` single-stance tilt).
+  5. **Act 8 Compliant TPU Catching Cup & P07 Wrist Flange (3 STLs)** — flared TPU 95A funnel + rigid PETG M3 brass-insert flange catching **5/5** parabolic tosses of a `40 mm / 4.8 g` honeycomb ball.
 
 - **Sunlit Bandai Namco × Studio Ghibli 3D Atelier:** Honey-oak workbench, sage ESD cutting mat, open casement window onto a painted cerulean cumulus sky (shifting to starlit **Aizome Lantern Night** lit by a warm amber desk lamp with drifting fireflies), engraved brass Creed archway plaque, camera-gazing cel Sparky companion, sculpted cel-shaded anime hands, and real imported 3D prints (**Roommate**, **Kipinä 75**, **Cyborg Tendon Hand** cradling the 40 mm orange TPU honeycomb ball).
 - **All 9 Playable Acts (First LED → Two Robots Playing Catch):**

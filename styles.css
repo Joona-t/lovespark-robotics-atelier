@@ -830,3 +830,74 @@ input:focus-visible {
   box-shadow: var(--shadow-sm);
   cursor: pointer;
 }
+
+.fil-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fil-petg {
+  background: #f6ead4;
+  color: #2c2019;
+}
+
+.fil-translucent {
+  background: #ffe1b5;
+  color: #4a2308;
+}
+
+.fil-tpu {
+  background: #d8e5f7;
+  color: #16263f;
+}
+
+.print-part-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.print-part-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: var(--paper);
+  font-size: 12px;
+}
+
+.print-part-row.coupon {
+  background: var(--ok-bg);
+  border-color: var(--ok);
+}
+
+.print-part-dl {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.print-part-dl:hover {
+  filter: brightness(1.06);
+}

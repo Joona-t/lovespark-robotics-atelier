@@ -1,0 +1,115 @@
+{
+  "project": "amanita_walker",
+  "all_pass": true,
+  "checks": {
+    "shell_lightweight_lt_55g": true,
+    "survives_lateral_shove_upright": true,
+    "overweight_cap_control_topples": true,
+    "all_stls_print_clean": true
+  },
+  "nominal": {
+    "shell_mass_g": 27.9,
+    "max_tilt_deg": 11.5
+  },
+  "overweight_control": {
+    "shell_mass_g": 307.9,
+    "max_tilt_deg": 179.87
+  },
+  "parts": [
+    {
+      "name": "amanita_cap",
+      "stl": "stl/amanita_cap.stl",
+      "step": "step/amanita_cap.step",
+      "filament": "PETG Translucent",
+      "qty": 1,
+      "notes": "Print rim-down in Red PETG / Translucent Red! <=43 deg self-supporting profile = ZERO supports, ~20 g.",
+      "size_mm": [
+        104.0,
+        104.0,
+        52.0
+      ],
+      "mass_g_solid": 21.17,
+      "mass_g_est_printed": 15.2,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    },
+    {
+      "name": "amanita_spot",
+      "stl": "stl/amanita_spot.stl",
+      "step": "step/amanita_spot.step",
+      "filament": "PETG Basic",
+      "qty": 7,
+      "notes": "Print 7x flat in White PETG Basic (~6 min total, zero AMS purge waste!). Glue onto cap facets.",
+      "size_mm": [
+        15.0,
+        15.0,
+        1.4
+      ],
+      "mass_g_solid": 0.3,
+      "mass_g_est_printed": 0.2,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    },
+    {
+      "name": "amanita_gills_collar",
+      "stl": "stl/amanita_gills_collar.stl",
+      "step": "step/amanita_gills_collar.step",
+      "filament": "PETG Translucent",
+      "qty": 1,
+      "notes": "Lightweight spoked Translucent PETG underside collar (~12 g) bolting onto P09/P11 trunk. Add LED inside for glow!",
+      "size_mm": [
+        103.0,
+        103.0,
+        2.4
+      ],
+      "mass_g_solid": 12.14,
+      "mass_g_est_printed": 8.7,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    },
+    {
+      "name": "walker_grip_sole_tpu",
+      "stl": "stl/walker_grip_sole_tpu.stl",
+      "step": "step/walker_grip_sole_tpu.step",
+      "filament": "TPU 95A",
+      "qty": 2,
+      "notes": "Print 2x in TPU 95A (25% gyroid). High friction sole keeps RL walking gait from slipping!",
+      "size_mm": [
+        62.0,
+        38.0,
+        4.5
+      ],
+      "mass_g_solid": 8.29,
+      "mass_g_est_printed": 6.0,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    },
+    {
+      "name": "coupon_amanita_fit",
+      "stl": "stl/coupon_amanita_fit.stl",
+      "step": "step/coupon_amanita_fit.step",
+      "filament": "PETG Basic",
+      "qty": 1,
+      "notes": "PRINT FIRST (~5 min)! Checks M3 trunk bolt spacing (34 mm outer pitch) and white spot press-fit.",
+      "size_mm": [
+        42.0,
+        16.0,
+        2.6
+      ],
+      "mass_g_solid": 2.13,
+      "mass_g_est_printed": 1.5,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    }
+  ]
+}

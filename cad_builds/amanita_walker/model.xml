@@ -1,0 +1,21 @@
+<mujoco model="lovespark_amanita_walker">
+  <compiler angle="radian" meshdir="stl" autolimits="true"/>
+  <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81"/>
+  <asset>
+    <mesh name="cap" file="amanita_cap.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="collar" file="amanita_gills_collar.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+  </asset>
+  <worldbody>
+    <geom name="floor" type="plane" size="2 2 0.05" friction="1.0 0.01 0.001"/>
+    <body name="biped" pos="0 0 0.002">
+      <freejoint name="root"/>
+      <!-- Single-stance TPU-soled support foot (38 mm wide) testing real mid-stride balance under lateral push! -->
+      <geom name="foot_stance" type="box" size="0.031 0.019 0.004" pos="0 0 0.004" mass="0.030" friction="1.0 0.01 0.001"/>
+      <!-- Biped legs + trunk (P09/P11 294 g base platform) -->
+      <geom name="trunk" type="box" size="0.028 0.036 0.052" pos="0 0 0.060" mass="0.264" contype="0" conaffinity="0"/>
+      <!-- Real imported Amanita cap + gills collar -->
+      <geom name="collar_vis" type="mesh" mesh="collar" pos="0 0 0.115" mass="0.0087" contype="0" conaffinity="0"/>
+      <geom name="cap_vis" type="mesh" mesh="cap" pos="0 0 0.118" mass="0.0172" contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+</mujoco>

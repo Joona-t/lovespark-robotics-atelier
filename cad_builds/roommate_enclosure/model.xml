@@ -1,0 +1,20 @@
+<mujoco model="lovespark_roommate_enclosure">
+  <compiler angle="radian" meshdir="stl" autolimits="true"/>
+  <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81"/>
+  <asset>
+    <mesh name="back_cover" file="back_cover.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="foot" file="roommate_foot_tpu.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+  </asset>
+  <worldbody>
+    <geom name="desk" type="plane" size="1 1 0.05" friction="0.95 0.01 0.001"/>
+    <body name="roommate" pos="0 0 0.001">
+      <freejoint name="root"/>
+      <!-- Two front-to-back anti-tip TPU ski-feet (96 mm span along Y, mounted at x = +/-48 mm; priority=1 overrides desk friction!) -->
+      <geom name="foot_l" type="box" size="0.009 0.048 0.004" pos="-0.048 0 0.004" mass="0.014" priority="1" friction="0.95 0.01 0.001"/>
+      <geom name="foot_r" type="box" size="0.009 0.048 0.004" pos=" 0.048 0 0.004" mass="0.014" priority="1" friction="0.95 0.01 0.001"/>
+      <!-- Head shell + LCD + Pi 5 + printed back cover -->
+      <geom name="head_body" type="box" size="0.070 0.030 0.052" pos="0 0 0.060" mass="0.295" contype="0" conaffinity="0"/>
+      <geom name="cover_mesh" type="mesh" mesh="back_cover" pos="0 0.030 0.060" euler="1.5708 0 0" mass="0.032" contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+</mujoco>

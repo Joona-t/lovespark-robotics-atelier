@@ -1,13 +1,14 @@
 {
   "name": "lovespark-robotics-atelier",
-  "version": "1.0.0",
-  "description": "Bandai Namco x Studio Ghibli cozy 3D robotics learning game built on LoveSpark's real Robot Lab CAD/MuJoCo twins and hardware roadmap.",
+  "version": "1.1.0",
+  "description": "Bandai Namco x Studio Ghibli cozy 3D robotics learning game built on LoveSpark's real Robot Lab CAD/MuJoCo twins and Bambu Lab A1 printable robot builds.",
   "type": "module",
   "license": "MIT",
   "scripts": {
     "serve": "node scripts/serve.mjs",
     "test": "node --test tests/*.test.mjs",
     "import:twins": "python3 tools/import_robot_lab.py",
+    "import:bambu": "bash cad_builds/run_cad.sh tools/import_bambu_builds.py",
     "verify:visual": "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3 scripts/verify_visual.py"
   }
 }

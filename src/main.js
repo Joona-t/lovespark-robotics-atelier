@@ -27,6 +27,7 @@ import {
 import {
   buildBallBeamTwin,
   buildRobotFleetPreview,
+  buildBambuBuildPreview,
 } from './scene/ballbeamTwin.js';
 import {
   buildAct1Twin,
@@ -182,7 +183,9 @@ const state = {
   boardQuizScore: 0,
   boardAssembleActive: false,
 
-  // Robot Fleet state
+  // Robot Fleet + Bambu A1 Print Lab state
+  robotCollection: 'bambu', // 'bambu' (5 MuJoCo-verified printable builds) | 'fleet' (11 Robot Lab twins)
+  selectedBambuId: 'lamp_robot',
   selectedRobotId: 'p01_ball_beam',
   robotExplode: 0,
 
@@ -190,6 +193,7 @@ const state = {
   twinData: null,
   propsData: {},
   fleetData: {},
+  bambuData: { builds: [] },
   grimoireData: { units: [] },
 };
 
@@ -379,6 +383,15 @@ function mountSelectedBoard() {
 
 function mountSelectedRobot() {
   while (robotStage.children.length) robotStage.remove(robotStage.children[0]);
+  const builds = state.bambuData?.builds || [];
+  if (state.robotCollection === 'bambu' && builds.length) {
+    const bdef = builds.find((b) => b.id === state.selectedBambuId) || builds[0];
+    state.selectedBambuId = bdef.id;
+    activeRobotObj = buildBambuBuildPreview(bdef);
+    robotStage.add(activeRobotObj.group);
+    activeRobotObj.setExplode(state.robotExplode);
+    return;
+  }
   const def = ROBOT_FLEET_CATALOG.find((r) => r.id === state.selectedRobotId) || ROBOT_FLEET_CATALOG[0];
   if (def.sourceType === 'ballbeam' && state.twinData) {
     const preview = buildBallBeamTwin(state.twinData, null);
@@ -956,6 +969,103 @@ function renderBoardsUI(eyebrow, title, body, contextDock) {
 }
 
 function renderRobotsUI(eyebrow, title, body, contextDock) {
+  const builds = state.bambuData?.builds || [];
+  const isBambu = state.robotCollection === 'bambu' && builds.length > 0;
+
+  const switcherHtml = `
+    <div class="act-switch">
+      <button class="sub-tab ${isBambu ? 'active' : ''}" data-robot-col="bambu" type="button">Bambu A1 Prints (${builds.length})</button>
+      <button class="sub-tab ${!isBambu ? 'active' : ''}" data-robot-col="fleet" type="button">Robot Lab (${ROBOT_FLEET_CATALOG.length})</button>
+    </div>
+  `;
+
+  if (isBambu) {
+    const bdef = builds.find((b) => b.id === state.selectedBambuId) || builds[0];
+    const totalG = bdef.parts.reduce((acc, p) => acc + (p.mass_g || 0) * (p.qty || 1), 0);
+    const filClass = (f) => (f.includes('TPU') ? 'fil-tpu' : f.includes('Translucent') ? 'fil-translucent' : 'fil-petg');
+
+    eyebrow.textContent = `${bdef.act} · Bambu A1 Printable · ~${Math.round(totalG)} g`;
+    title.textContent = bdef.title;
+
+    body.innerHTML = `
+      ${switcherHtml}
+      <div class="status-banner ok">
+        <strong>MuJoCo 4.1 &amp; stl_check PASS</strong> — ${bdef.sim_headline}
+      </div>
+      <div class="section-box">
+        <div class="section-label">${bdef.subtitle} · Zero Supports · 256 mm Bed</div>
+        <div style="font-size:12.5px;">${bdef.summary}</div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Exploded CAD View</span><span>${Math.round(state.robotExplode * 100)}%</span></div>
+          <input id="robot-explode-slider" type="range" min="0" max="1" step="0.02" value="${state.robotExplode}" />
+        </div>
+        <div class="action-row">
+          <button class="btn primary" id="robot-play-live" type="button">Open ${bdef.act} Live Lab</button>
+          <button class="btn" id="robot-reset-explode" type="button">Assemble Parts</button>
+        </div>
+      </div>
+      <div class="section-box">
+        <div class="section-label">Download Printable STLs (Print Fit Coupon First!)</div>
+        <ul class="print-part-list">
+          ${bdef.parts.map((p) => `
+            <li class="print-part-row ${p.is_coupon ? 'coupon' : ''}">
+              <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
+                <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                  <strong>${p.is_coupon ? '★ ' : ''}${p.name}</strong>
+                  <span class="fil-pill ${filClass(p.filament)}">${p.filament}</span>
+                  ${p.qty > 1 ? `<span class="badge ok">×${p.qty}</span>` : ''}
+                </div>
+                <span style="font-size:11px;color:var(--muted);">${p.size_mm.map((v) => Math.round(v)).join('×')} mm · ~${p.mass_g} g</span>
+              </div>
+              <a class="print-part-dl" href="${p.download_url}" download="${p.name}.stl">STL</a>
+            </li>
+          `).join('')}
+        </ul>
+        <div style="font-size:11px;color:var(--muted);"><strong>Caliper Note:</strong> ${bdef.unverified_note}</div>
+      </div>
+    `;
+
+    contextDock.innerHTML = builds.map((b) => `
+      <button class="dock-chip ${b.id === bdef.id ? 'active' : ''}" data-pick-bambu="${b.id}" type="button">${b.short}</button>
+    `).join('');
+
+    body.querySelectorAll('[data-robot-col]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.robotCollection = btn.dataset.robotCol;
+        state.robotExplode = 0;
+        mountSelectedRobot();
+        audio.playClick(700);
+        renderUI();
+      });
+    });
+    body.querySelector('#robot-explode-slider')?.addEventListener('input', (e) => {
+      state.robotExplode = Number(e.target.value);
+      activeRobotObj?.setExplode(state.robotExplode);
+      const label = e.target.previousElementSibling?.lastElementChild;
+      if (label) label.textContent = `${Math.round(state.robotExplode * 100)}%`;
+    });
+    body.querySelector('#robot-reset-explode')?.addEventListener('click', () => {
+      state.robotExplode = 0;
+      activeRobotObj?.setExplode(0);
+      audio.playClick(640);
+      renderUI();
+    });
+    body.querySelector('#robot-play-live')?.addEventListener('click', () => {
+      state.activeAct = bdef.play_act || 'act4';
+      setMode('workbench');
+    });
+    contextDock.querySelectorAll('[data-pick-bambu]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.selectedBambuId = btn.dataset.pickBambu;
+        state.robotExplode = 0;
+        mountSelectedRobot();
+        audio.playClick(700);
+        renderUI();
+      });
+    });
+    return;
+  }
+
   const def = ROBOT_FLEET_CATALOG.find((r) => r.id === state.selectedRobotId) || ROBOT_FLEET_CATALOG[0];
   eyebrow.textContent = `${def.act} · Real CAD Twin · ${def.massG} g PETG`;
   title.textContent = def.name;
@@ -976,6 +1086,7 @@ function renderRobotsUI(eyebrow, title, body, contextDock) {
   const playAct = actMap[def.id] || 'act3';
 
   body.innerHTML = `
+    ${switcherHtml}
     <div class="section-box">
       <div class="section-label">Real Imported CAD Twin</div>
       <div style="font-size:12.5px;"><strong>Teaches:</strong> ${def.teaches}</div>
@@ -999,6 +1110,15 @@ function renderRobotsUI(eyebrow, title, body, contextDock) {
     return `<button class="dock-chip ${r.id === def.id ? 'active' : ''}" data-pick-robot="${r.id}" type="button">${short}</button>`;
   }).join('');
 
+  body.querySelectorAll('[data-robot-col]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.robotCollection = btn.dataset.robotCol;
+      state.robotExplode = 0;
+      mountSelectedRobot();
+      audio.playClick(700);
+      renderUI();
+    });
+  });
   body.querySelector('#robot-explode-slider')?.addEventListener('input', (e) => {
     state.robotExplode = Number(e.target.value);
     activeRobotObj?.setExplode(state.robotExplode);
@@ -1643,16 +1763,18 @@ async function boot() {
   applyTheme(state.theme);
   applyFont(state.font);
 
-  const [twinRes, propsRes, fleetRes, grimoireRes] = await Promise.all([
+  const [twinRes, propsRes, fleetRes, bambuRes, grimoireRes] = await Promise.all([
     fetch('./public/assets/twins/ballbeam.json').then((r) => r.json()),
     fetch('./public/assets/models/atelier_props.json').then((r) => r.json()),
     fetch('./public/assets/models/robot_fleet.json').then((r) => r.json()),
+    fetch('./public/assets/models/bambu_builds.json').then((r) => r.json()).catch(() => ({ builds: [] })),
     fetch('./public/assets/grimoire.json').then((r) => r.json()).catch(() => ({ units: [] })),
   ]);
 
   state.twinData = twinRes;
   state.propsData = propsRes;
   state.fleetData = fleetRes;
+  state.bambuData = bambuRes;
   state.grimoireData = grimoireRes;
 
   atelierRoom = buildAtelierRoom(scene, state.propsData);

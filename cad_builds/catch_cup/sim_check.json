@@ -1,0 +1,124 @@
+{
+  "project": "catch_cup",
+  "all_pass": true,
+  "checks": {
+    "catches_all_5_parabolic_tosses": true,
+    "off_axis_miss_control_fails": true,
+    "all_stls_print_clean": true
+  },
+  "trials": [
+    {
+      "offset_y_mm": -10.0,
+      "final_pos_mm": [
+        -6.7,
+        -0.7,
+        25.2
+      ],
+      "caught": true
+    },
+    {
+      "offset_y_mm": -5.0,
+      "final_pos_mm": [
+        -6.0,
+        -3.1,
+        25.2
+      ],
+      "caught": true
+    },
+    {
+      "offset_y_mm": 0.0,
+      "final_pos_mm": [
+        6.3,
+        0.0,
+        25.2
+      ],
+      "caught": true
+    },
+    {
+      "offset_y_mm": 5.0,
+      "final_pos_mm": [
+        -6.0,
+        3.1,
+        25.2
+      ],
+      "caught": true
+    },
+    {
+      "offset_y_mm": 10.0,
+      "final_pos_mm": [
+        -6.7,
+        0.7,
+        25.2
+      ],
+      "caught": true
+    }
+  ],
+  "miss_control": {
+    "offset_y_mm": 50.0,
+    "final_pos_mm": [
+      311.8,
+      724.2,
+      19.4
+    ],
+    "caught": false
+  },
+  "parts": [
+    {
+      "name": "catch_cup_tpu",
+      "stl": "stl/catch_cup_tpu.stl",
+      "step": "step/catch_cup_tpu.step",
+      "filament": "TPU 95A",
+      "qty": 2,
+      "notes": "Print 2x (one per catching robot!) base-down in TPU 95A, 2 walls, 15% gyroid. Zero supports, cushions 40 mm ball!",
+      "size_mm": [
+        76.0,
+        76.0,
+        42.0
+      ],
+      "mass_g_solid": 40.37,
+      "mass_g_est_printed": 26.2,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    },
+    {
+      "name": "wrist_flange_petg",
+      "stl": "stl/wrist_flange_petg.stl",
+      "step": "step/wrist_flange_petg.step",
+      "filament": "PETG Basic",
+      "qty": 2,
+      "notes": "Print 2x in PETG Basic. Heat-set 4x M3 brass inserts to bolt catch_cup_tpu cleanly onto P07 arm!",
+      "size_mm": [
+        48.0,
+        48.0,
+        6.0
+      ],
+      "mass_g_solid": 13.04,
+      "mass_g_est_printed": 8.5,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    },
+    {
+      "name": "coupon_m3_insert",
+      "stl": "stl/coupon_m3_insert.stl",
+      "step": "step/coupon_m3_insert.step",
+      "filament": "PETG Basic",
+      "qty": 1,
+      "notes": "PRINT FIRST (~5 min)! Tests 4.4 / 4.6 / 4.8 mm M3 heat-set brass insert bores in PETG Basic.",
+      "size_mm": [
+        40.0,
+        14.0,
+        6.0
+      ],
+      "mass_g_solid": 4.0,
+      "mass_g_est_printed": 2.6,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    }
+  ]
+}

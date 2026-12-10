@@ -1,0 +1,183 @@
+{
+  "project": "lamp_robot",
+  "all_pass": true,
+  "checks": {
+    "no_base_tipover": true,
+    "shoulder_torque_safe_lt_50pct": true,
+    "wrist_mg90s_torque_safe_lt_55pct": true,
+    "nod_yes_tracks_lt_3deg": true,
+    "shake_no_tracks_lt_3deg": true,
+    "overload_control_fails_as_expected": true,
+    "all_stls_print_clean": true
+  },
+  "nominal": {
+    "total_mass_g": 540.3,
+    "max_base_tilt_deg": 2.4,
+    "peak_shoulder_pct_stall": 4.1,
+    "peak_mg90s_pct_stall": 15.4,
+    "nod_err_deg": 0.34,
+    "shake_err_deg": 0.02
+  },
+  "overload_control": {
+    "total_mass_g": 1490.3,
+    "max_base_tilt_deg": 180.0,
+    "peak_shoulder_pct_stall": 100.0,
+    "peak_mg90s_pct_stall": 100.0,
+    "nod_err_deg": 1.97,
+    "shake_err_deg": 0.81
+  },
+  "parts": [
+    {
+      "name": "base_plate",
+      "stl": "stl/base_plate.stl",
+      "step": "step/base_plate.step",
+      "filament": "PETG Basic",
+      "qty": 1,
+      "notes": "0.20 mm Standard, 4 walls, 25% gyroid (heavy base stability). Zero supports.",
+      "size_mm": [
+        132.0,
+        132.0,
+        18.0
+      ],
+      "mass_g_solid": 274.06,
+      "mass_g_est_printed": 115.1,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    },
+    {
+      "name": "turret_yoke",
+      "stl": "stl/turret_yoke.stl",
+      "step": "step/turret_yoke.step",
+      "filament": "PETG Basic",
+      "qty": 1,
+      "notes": "0.20 mm Standard, 4 walls, 30% gyroid. 45-deg diamond M3 axle bore = zero supports.",
+      "size_mm": [
+        86.0,
+        86.0,
+        50.0
+      ],
+      "mass_g_solid": 117.39,
+      "mass_g_est_printed": 49.3,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    },
+    {
+      "name": "lower_arm",
+      "stl": "stl/lower_arm.stl",
+      "step": "step/lower_arm.step",
+      "filament": "PETG Basic",
+      "qty": 1,
+      "notes": "Print FLAT on bed! 4 walls, 25% gyroid. Zero supports, vertical round bores.",
+      "size_mm": [
+        161.0,
+        26.0,
+        14.0
+      ],
+      "mass_g_solid": 58.18,
+      "mass_g_est_printed": 24.4,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    },
+    {
+      "name": "upper_arm",
+      "stl": "stl/upper_arm.stl",
+      "step": "step/upper_arm.step",
+      "filament": "PETG Basic",
+      "qty": 1,
+      "notes": "Print FLAT on bed! Gauge-tested MG90S pocket (23.0 x 12.4 mm, 27.8 mm screw pitch).",
+      "size_mm": [
+        142.0,
+        22.0,
+        12.0
+      ],
+      "mass_g_solid": 35.37,
+      "mass_g_est_printed": 14.9,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    },
+    {
+      "name": "head_housing",
+      "stl": "stl/head_housing.stl",
+      "step": "step/head_housing.step",
+      "filament": "PETG Basic",
+      "qty": 1,
+      "notes": "Flat back-down on bed. Holds Camera Module 3 centered inside WS2812 24-LED ring.",
+      "size_mm": [
+        74.0,
+        74.0,
+        16.0
+      ],
+      "mass_g_solid": 35.2,
+      "mass_g_est_printed": 14.8,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    },
+    {
+      "name": "lamp_shade_diffuser",
+      "stl": "stl/lamp_shade_diffuser.stl",
+      "step": "step/lamp_shade_diffuser.step",
+      "filament": "PETG Translucent",
+      "qty": 1,
+      "notes": "Print narrow-end DOWN in Translucent PETG (orange/teal/clear). 45-deg flare = 0 supports, dreamy WS2812 glow!",
+      "size_mm": [
+        108.0,
+        108.0,
+        38.0
+      ],
+      "mass_g_solid": 37.92,
+      "mass_g_est_printed": 15.9,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    },
+    {
+      "name": "desk_foot_pad",
+      "stl": "stl/desk_foot_pad.stl",
+      "step": "step/desk_foot_pad.step",
+      "filament": "TPU 95A",
+      "qty": 4,
+      "notes": "Print 4x flat-bottom-down in TPU 95A (20% gyroid). 8.7 mm peg press-fits into base_plate underside.",
+      "size_mm": [
+        22.0,
+        22.0,
+        6.8
+      ],
+      "mass_g_solid": 2.23,
+      "mass_g_est_printed": 0.9,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    },
+    {
+      "name": "coupon_lamp_fit",
+      "stl": "stl/coupon_lamp_fit.stl",
+      "step": "step/coupon_lamp_fit.step",
+      "filament": "PETG Basic",
+      "qty": 1,
+      "notes": "PRINT FIRST (~14 min)! Verifies M3 brass inserts (4.5/4.6/4.7 mm), MG90S pocket, and Camera M2 pitch.",
+      "size_mm": [
+        60.0,
+        42.0,
+        6.5
+      ],
+      "mass_g_solid": 20.35,
+      "mass_g_est_printed": 8.5,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    }
+  ]
+}

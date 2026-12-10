@@ -229,3 +229,61 @@ export function buildRobotFleetPreview(robotDef, fleetData, propsData) {
     },
   };
 }
+
+/**
+ * Build any of Joona's 5 MuJoCo-verified Bambu Lab A1 printable robot builds
+ * (Lamp Robot, ESP-Drone P10, Roommate Kit, Amanita P11, Catch Cup) with
+ * filament-matched cel shading (PETG Basic, translucent glowing PETG, matte TPU 95A)
+ * and smooth per-part Exploded CAD animation!
+ */
+export function buildBambuBuildPreview(buildDef) {
+  const group = new THREE.Group();
+  const entries = [];
+  const meshes = buildDef.meshes || {};
+
+  for (const item of buildDef.assembly || []) {
+    const packed = meshes[item.part];
+    if (!packed) continue;
+    const geo = decodePackedGeometry(packed);
+    const col = new THREE.Color(item.color || '#f6f0e2');
+    const isTrans = Boolean(item.translucent);
+    const mesh = makeCelMesh(
+      geo,
+      {
+        color: col,
+        transparent: isTrans,
+        opacity: isTrans ? 0.80 : 1.0,
+        emissive: isTrans ? col : 0x000000,
+        emissiveIntensity: isTrans ? 0.14 : 0.0,
+        rimStrength: isTrans ? 0.42 : 0.28,
+      },
+      isTrans ? 0.52 : 0.72
+    );
+    const home = new THREE.Vector3(...(item.pos || [0, 0, 0]));
+    mesh.position.copy(home);
+    if (item.rot) mesh.rotation.set(item.rot[0], item.rot[1], item.rot[2]);
+    group.add(mesh);
+    const dir = new THREE.Vector3(...(item.explode || [0, 0, 24]));
+    entries.push({ mesh, home, dir });
+  }
+
+  // Normalize onto cutting mat hero stage
+  const box = new THREE.Box3().setFromObject(group);
+  const size = new THREE.Vector3();
+  const center = new THREE.Vector3();
+  box.getSize(size);
+  box.getCenter(center);
+  const maxDim = Math.max(size.x, size.y, size.z, 1);
+  const scale = 112 / maxDim;
+  group.scale.setScalar(scale);
+  group.position.set(-center.x * scale, -center.y * scale, -box.min.z * scale + 2);
+
+  return {
+    group,
+    setExplode(amount) {
+      for (const e of entries) {
+        e.mesh.position.copy(e.home).addScaledVector(e.dir, amount);
+      }
+    },
+  };
+}

@@ -1,0 +1,96 @@
+{
+  "project": "roommate_enclosure",
+  "all_pass": true,
+  "checks": {
+    "no_tipover_on_button_tap": true,
+    "tpu_feet_hold_under_2mm_slide": true,
+    "low_friction_control_slides": true,
+    "all_stls_print_clean": true
+  },
+  "nominal": {
+    "max_tilt_deg": 0.04,
+    "slide_mm": 0.55
+  },
+  "low_friction_control": {
+    "max_tilt_deg": 0.07,
+    "slide_mm": 380.72
+  },
+  "parts": [
+    {
+      "name": "back_cover",
+      "stl": "stl/back_cover.stl",
+      "step": "step/back_cover.step",
+      "filament": "PETG Translucent",
+      "qty": 1,
+      "notes": "Print flat outside-down in Translucent Teal PETG! 0.20 mm Standard, zero supports.",
+      "size_mm": [
+        140.0,
+        104.0,
+        8.0
+      ],
+      "mass_g_solid": 57.52,
+      "mass_g_est_printed": 31.6,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    },
+    {
+      "name": "pi5_sled",
+      "stl": "stl/pi5_sled.stl",
+      "step": "step/pi5_sled.step",
+      "filament": "PETG Basic",
+      "qty": 1,
+      "notes": "Exact Raspberry Pi 5 58x49 mm M2.5 standoffs with central airflow cutout.",
+      "size_mm": [
+        90.0,
+        62.0,
+        7.5
+      ],
+      "mass_g_solid": 18.31,
+      "mass_g_est_printed": 10.1,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    },
+    {
+      "name": "roommate_foot_tpu",
+      "stl": "stl/roommate_foot_tpu.stl",
+      "step": "step/roommate_foot_tpu.step",
+      "filament": "TPU 95A",
+      "qty": 2,
+      "notes": "Print 2x in TPU 95A (20% gyroid). 96 mm anti-tip ski-feet (FEET_H = 8.0 mm) stop nose-tap tip-over & sliding!",
+      "size_mm": [
+        18.0,
+        96.0,
+        8.0
+      ],
+      "mass_g_solid": 15.88,
+      "mass_g_est_printed": 8.7,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    },
+    {
+      "name": "coupon_cover_lip",
+      "stl": "stl/coupon_cover_lip.stl",
+      "step": "step/coupon_cover_lip.step",
+      "filament": "PETG Basic",
+      "qty": 1,
+      "notes": "PRINT FIRST (~7 min)! Tests snap-lip corner clearance inside your already-printed head.stl.",
+      "size_mm": [
+        34.0,
+        34.0,
+        7.8
+      ],
+      "mass_g_solid": 6.02,
+      "mass_g_est_printed": 3.3,
+      "closed": true,
+      "pieces": 1,
+      "fits_bambu_a1": true,
+      "stl_check_pass": true
+    }
+  ]
+}
