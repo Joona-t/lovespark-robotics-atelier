@@ -6,94 +6,101 @@
  */
 
 export function renderBallBeamWireMapSvg(placedStepIds = new Set()) {
+  // Same plan as BALLBEAM_WIRING_STEPS (src/sim/circuit.js) and pi/ballbeam/wire_map.py: the T-board
+  // at the left, lines 10 and 15 at the free right end (line numbers count up toward the T-board).
+  // Spaced for the widest font option (OpenDyslexic); scripts/verify_visual.py checks every font.
   const done = (id) => placedStepIds.has(id);
-  const strokeOpacity = (id) => (done(id) ? '1.0' : '0.35');
-  const checkMark = (id) => (done(id) ? '✓' : '○');
+  const op = (id) => (done(id) ? '1.0' : '0.35');
+  const ck = (id) => (done(id) ? '✓' : '○');
+  const tag = (x, top, big, fill, w = 70) => `
+      <rect x="${x - w / 2}" y="140" width="${w}" height="50" rx="6" fill="${fill}" stroke="#241a21" stroke-width="1.8" />
+      <text x="${x}" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${top}</text>
+      <text x="${x}" y="181" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${big}</text>`;
+  const rail = (x, y, color) => `<circle cx="${x}" cy="${y}" r="5" fill="${color}" />`;
+  const P = 83; // + rail centre line
+  const M = 113; // - rail centre line
 
   return `
-    <svg viewBox="0 0 800 355" width="100%" style="background:#f9f5ea;border:2.5px solid #241a21;border-radius:12px;display:block;" role="img" aria-label="Ball and beam breadboard wire map">
+    <svg viewBox="0 0 1100 428" width="100%" style="background:#f9f5ea;border:2.5px solid #241a21;border-radius:12px;display:block;" role="img" aria-label="Ball and beam breadboard wire map">
       <text x="20" y="30" font-size="18" font-weight="700" fill="#241a21">Ball &amp; Beam Wire Map (Pi 5 T-Board + HC-SR04 + MS18 Servo)</text>
-      <text x="20" y="49" font-size="12" fill="#5a4a42">HC-SR04 ECHO outputs 5 V — Pi GPIO max is 3.3 V. R1 (1 kΩ) + R2 (2 kΩ) divides 5 V × 2k/3k = 3.33 V at column 56.</text>
+      <text x="20" y="56" font-size="12" fill="#5a4a42">ECHO is 5 V; the Pi takes 3.3 V. 1 kΩ + 2 kΩ divider: 5 V × 2k/3k = 3.33 V on line 15.</text>
 
-      <!-- Top + rail (5V) -->
-      <rect x="48" y="64" width="724" height="22" rx="5" fill="#fde3e3" stroke="#d63638" stroke-width="2" />
-      <text x="24" y="80" font-size="18" font-weight="700" fill="#d63638">+</text>
-      <text x="260" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#9c1f21">top + rail = 5 V (via T-Board 5V0)</text>
+      <!-- Top rails: unpowered until jumpers 1 and 2 -->
+      <text x="20" y="${P + 5}" font-size="12" font-weight="700" fill="#9c1f21">top + rail (5 V)</text>
+      <rect x="200" y="${P - 11}" width="890" height="22" rx="5" fill="#fde3e3" stroke="#d63638" stroke-width="2" />
+      <text x="20" y="${M + 5}" font-size="12" font-weight="700" fill="#1b4c9e">top − rail (GND)</text>
+      <rect x="200" y="${M - 11}" width="890" height="22" rx="5" fill="#e1ecfd" stroke="#2f6fd6" stroke-width="2" />
 
-      <!-- Top - rail (GND) -->
-      <rect x="48" y="94" width="724" height="22" rx="5" fill="#e1ecfd" stroke="#2f6fd6" stroke-width="2" />
-      <text x="26" y="110" font-size="18" font-weight="700" fill="#2f6fd6">−</text>
-      <text x="260" y="109" text-anchor="middle" font-size="12" font-weight="700" fill="#1b4c9e">top − rail = GND (via T-Board GND)</text>
+      <!-- 1, 2: T-board 5V0 / GND -> rails (the T-board does not feed the rails by itself) -->
+      <line x1="235" y1="${P}" x2="235" y2="140" stroke="#d64545" stroke-width="4" opacity="${op('step_p1')}" />
+      ${rail(235, P, '#d64545')}
+      <line x1="295" y1="${M}" x2="295" y2="140" stroke="#2f6fd6" stroke-width="4" opacity="${op('step_p2')}" />
+      ${rail(295, M, '#2f6fd6')}
+      <rect x="205" y="140" width="120" height="44" rx="6" fill="#266c45" stroke="#241a21" stroke-width="1.8" />
+      <text x="235" y="167" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">5V0</text>
+      <text x="295" y="167" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">GND</text>
+      <text x="265" y="210" text-anchor="middle" font-size="11" font-weight="700" fill="#241a21">T-board (left end)</text>
 
-      <!-- Colored jumper traces -->
-      <!-- Sensor VCC -> + rail -->
-      <line x1="120" y1="75" x2="120" y2="255" stroke="#d64545" stroke-width="4" opacity="${strokeOpacity('step_w1')}" />
-      <circle cx="120" cy="75" r="5" fill="#d64545" />
-      <!-- Sensor TRIG -> GPIO16 -->
-      <line x1="205" y1="158" x2="205" y2="255" stroke="#2c9c69" stroke-width="4" opacity="${strokeOpacity('step_w4')}" />
-      <rect x="172" y="128" width="66" height="34" rx="6" fill="#2c7a62" stroke="#241a21" stroke-width="1.8" />
-      <text x="205" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">GPIO</text>
-      <text x="205" y="157" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">16</text>
+      <!-- 6: Sensor VCC -> + rail; 8: TRIG -> GPIO16 -->
+      <line x1="400" y1="${P}" x2="400" y2="296" stroke="#d64545" stroke-width="4" opacity="${op('step_w1')}" />
+      ${rail(400, P, '#d64545')}
+      <line x1="475" y1="190" x2="475" y2="296" stroke="#2c9c69" stroke-width="4" opacity="${op('step_w4')}" />
+      ${tag(475, 'GPIO', '16', '#2c7a62')}
 
-      <!-- Sensor ECHO -> col 52 -> R1 (1k) -> col 56 -> GPIO26 & R2 (2k) -> - rail -->
-      <line x1="295" y1="220" x2="295" y2="255" stroke="#e59a28" stroke-width="4" opacity="${strokeOpacity('step_w3')}" />
-      <!-- R1 horizontal 52 -> 56 -->
-      <line x1="295" y1="220" x2="415" y2="220" stroke="#7b5a2e" stroke-width="3" opacity="${strokeOpacity('step_r1')}" />
-      <rect x="330" y="208" width="52" height="24" rx="4" fill="#d9c08a" stroke="#241a21" stroke-width="1.8" opacity="${strokeOpacity('step_r1')}" />
-      <text x="356" y="224" text-anchor="middle" font-size="11" font-weight="700" fill="#241a21">1 kΩ</text>
+      <!-- 9: ECHO -> line 10; 3: 1k line 10 -> line 15 -->
+      <line x1="560" y1="240" x2="560" y2="296" stroke="#e59a28" stroke-width="4" opacity="${op('step_w3')}" />
+      <line x1="560" y1="240" x2="670" y2="240" stroke="#7b5a2e" stroke-width="3" opacity="${op('step_r1')}" />
+      <rect x="585" y="228" width="60" height="24" rx="4" fill="#9cc6e6" stroke="#241a21" stroke-width="1.8" />
+      <text x="615" y="245" text-anchor="middle" font-size="11" font-weight="700" fill="#241a21">1 kΩ</text>
 
-      <!-- col 56 -> GPIO26 -->
-      <line x1="415" y1="158" x2="415" y2="220" stroke="#9b59b6" stroke-width="4" opacity="${strokeOpacity('step_w5')}" />
-      <rect x="378" y="128" width="74" height="34" rx="6" fill="#6f3e96" stroke="#241a21" stroke-width="1.8" />
-      <text x="415" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">GPIO 26</text>
-      <text x="415" y="157" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffe89e">3.33 V</text>
+      <!-- 5: line 15 -> GPIO26 -->
+      <line x1="670" y1="190" x2="670" y2="240" stroke="#9b59b6" stroke-width="4" opacity="${op('step_w5')}" />
+      ${tag(670, 'GPIO 26', '3.33 V', '#6f3e96', 80)}
 
-      <!-- R2 (2k) col 56 -> - rail -->
-      <line x1="415" y1="220" x2="500" y2="220" stroke="#7b5a2e" stroke-width="3" opacity="${strokeOpacity('step_r2')}" />
-      <line x1="500" y1="105" x2="500" y2="220" stroke="#2f6fd6" stroke-width="3.5" opacity="${strokeOpacity('step_r2')}" />
-      <rect x="476" y="148" width="48" height="26" rx="4" fill="#d9c08a" stroke="#241a21" stroke-width="1.8" opacity="${strokeOpacity('step_r2')}" />
-      <text x="500" y="165" text-anchor="middle" font-size="11" font-weight="700" fill="#241a21">2 kΩ</text>
-      <circle cx="500" cy="105" r="5" fill="#2f6fd6" />
+      <!-- 4: 2k line 15 -> - rail -->
+      <line x1="670" y1="240" x2="765" y2="240" stroke="#7b5a2e" stroke-width="3" opacity="${op('step_r2')}" />
+      <line x1="765" y1="${M}" x2="765" y2="240" stroke="#7b5a2e" stroke-width="3" opacity="${op('step_r2')}" />
+      <rect x="735" y="160" width="60" height="26" rx="4" fill="#9cc6e6" stroke="#241a21" stroke-width="1.8" />
+      <text x="765" y="178" text-anchor="middle" font-size="11" font-weight="700" fill="#241a21">2 kΩ</text>
+      ${rail(765, M, '#2f6fd6')}
 
-      <!-- Sensor GND -> - rail -->
-      <line x1="565" y1="105" x2="565" y2="255" stroke="#2f6fd6" stroke-width="4" opacity="${strokeOpacity('step_w2')}" />
-      <circle cx="565" cy="105" r="5" fill="#2f6fd6" />
+      <!-- 7: Sensor GND -> - rail -->
+      <line x1="840" y1="${M}" x2="840" y2="296" stroke="#2f6fd6" stroke-width="4" opacity="${op('step_w2')}" />
+      ${rail(840, M, '#2f6fd6')}
 
-      <!-- Servo Brown GND, Red 5V, Orange GPIO18 -->
-      <line x1="630" y1="105" x2="630" y2="255" stroke="#5c4033" stroke-width="4" opacity="${strokeOpacity('step_w6')}" />
-      <circle cx="630" cy="105" r="5" fill="#5c4033" />
-      <line x1="680" y1="75" x2="680" y2="255" stroke="#d64545" stroke-width="4" opacity="${strokeOpacity('step_w7')}" />
-      <circle cx="680" cy="75" r="5" fill="#d64545" />
-      <line x1="734" y1="158" x2="734" y2="255" stroke="#f27829" stroke-width="4" opacity="${strokeOpacity('step_w8')}" />
-      <rect x="700" y="128" width="68" height="34" rx="6" fill="#d6651c" stroke="#241a21" stroke-width="1.8" />
-      <text x="734" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">GPIO 18</text>
-      <text x="734" y="157" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">PWM</text>
+      <!-- 10-12: Servo brown -> - rail, red -> + rail, orange -> GPIO18 -->
+      <line x1="910" y1="${M}" x2="910" y2="296" stroke="#5c4033" stroke-width="4" opacity="${op('step_w6')}" />
+      ${rail(910, M, '#5c4033')}
+      <line x1="980" y1="${P}" x2="980" y2="296" stroke="#d64545" stroke-width="4" opacity="${op('step_w7')}" />
+      ${rail(980, P, '#d64545')}
+      <line x1="1050" y1="190" x2="1050" y2="296" stroke="#f27829" stroke-width="4" opacity="${op('step_w8')}" />
+      ${tag(1050, 'GPIO', '18', '#d6651c')}
 
-      <!-- Numbered Breadboard Columns -->
+      <!-- Where each wire lands -->
       ${[
-        [120, '+58'], [205, 'T-16'], [295, 'col 52'], [415, 'col 56'],
-        [500, 'col 60'], [565, '−55'], [630, '−57'], [680, '+59'], [734, 'T-18'],
+        [400, '+ rail'], [475, 'GPIO16'], [560, 'line 10'], [670, 'line 15'], [765, '− rail'],
+        [840, '− rail'], [910, '− rail'], [980, '+ rail'], [1050, 'GPIO18'],
       ].map(([x, lbl]) => `
-        <rect x="${x - 24}" y="232" width="48" height="22" rx="4" fill="#fffdf8" stroke="#241a21" stroke-width="1.6" />
-        <text x="${x}" y="247" text-anchor="middle" font-size="11" font-weight="700" fill="#241a21">${lbl}</text>
+        <rect x="${x - 32}" y="262" width="64" height="24" rx="4" fill="#fffdf8" stroke="#241a21" stroke-width="1.6" />
+        <text x="${x}" y="279" text-anchor="middle" font-size="10.5" font-weight="700" fill="#241a21">${lbl}</text>
       `).join('')}
 
-      <!-- Realistic Green Sensor + Servo Module Bars -->
-      <rect x="74" y="260" width="530" height="44" rx="8" fill="#1e6b3f" stroke="#241a21" stroke-width="2" />
-      <text x="120" y="286" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">VCC (5V)</text>
-      <text x="205" y="286" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">TRIG</text>
-      <text x="295" y="286" text-anchor="middle" font-size="12" font-weight="700" fill="#ffe89e">ECHO (5V)</text>
-      <text x="415" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#b7f0d2">DIVIDER MID</text>
-      <text x="565" y="286" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">GND</text>
+      <!-- Sensor + servo plug bars -->
+      <rect x="365" y="296" width="510" height="44" rx="8" fill="#1e6b3f" stroke="#241a21" stroke-width="2" />
+      <text x="400" y="323" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">VCC</text>
+      <text x="475" y="323" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">TRIG</text>
+      <text x="560" y="323" text-anchor="middle" font-size="12" font-weight="700" fill="#ffe89e">ECHO 5V</text>
+      <text x="700" y="323" text-anchor="middle" font-size="11" fill="#b7f0d2">HC-SR04</text>
+      <text x="840" y="323" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">GND</text>
+      <rect x="880" y="296" width="210" height="44" rx="8" fill="#1f539e" stroke="#241a21" stroke-width="2" />
+      <text x="910" y="323" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">BRN</text>
+      <text x="980" y="323" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">RED</text>
+      <text x="1050" y="323" text-anchor="middle" font-size="11" font-weight="700" fill="#ffe89e">ORG</text>
 
-      <rect x="612" y="260" width="160" height="44" rx="8" fill="#1f539e" stroke="#241a21" stroke-width="2" />
-      <text x="630" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">BRN</text>
-      <text x="680" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">RED</text>
-      <text x="734" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#ffe89e">ORG</text>
-
-      <!-- Do these in order footer -->
-      <text x="20" y="328" font-size="12" font-weight="700" fill="#241a21">Do these in order: ${checkMark('step_r1')} R1 (1k)  ${checkMark('step_r2')} R2 (2k)  ${checkMark('step_w1')} VCC  ${checkMark('step_w2')} GND  ${checkMark('step_w3')} ECHO→52  ${checkMark('step_w4')} TRIG→16  ${checkMark('step_w5')} 56→26  ${checkMark('step_w6')} Servo GND/5V/PWM</text>
-      <text x="20" y="346" font-size="11" fill="#5a4a42">Pins chosen to keep Joona’s Roommate pins free (LCD GPIO 22–25, 5, 6 · Button 27 · PIR 17 · DHT11 4).</text>
+      <!-- Do these in order (same order as the narrated video) -->
+      <text x="20" y="368" font-size="12" font-weight="700" fill="#241a21">Do these in order: ${ck('step_p1')} 1 5V0→+  ${ck('step_p2')} 2 GND→−  ${ck('step_r1')} 3 1k 10→15  ${ck('step_r2')} 4 2k 15→−  ${ck('step_w5')} 5 line 15→GPIO26  ${ck('step_w1')} 6 VCC→+</text>
+      <text x="20" y="392" font-size="12" font-weight="700" fill="#241a21">${ck('step_w2')} 7 GND→−  ${ck('step_w4')} 8 TRIG→GPIO16  ${ck('step_w3')} 9 ECHO→line 10  ${ck('step_w6')} 10 brown→−  ${ck('step_w7')} 11 red→+  ${ck('step_w8')} 12 orange→GPIO18</text>
+      <text x="20" y="415" font-size="11" fill="#5a4a42">Lines 10 and 15: free end, top half. Blue 5-band resistors: 1k brown-black-black-brown, 2k red-black-black-brown.</text>
     </svg>
   `;
 }
@@ -120,7 +127,7 @@ export function drawOscilloscope(canvas, sim, history) {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
   }
 
-  // Top lane: MS18 Servo PWM (50 Hz, 1.0..2.0 ms)
+  // Top lane: MS18 servo PWM (50 Hz; 1.5 ms level, 1.5 +- 0.19 ms at +-0.30 rad; width exaggerated to be visible)
   const pulseMs = sim.servoPulseMs();
   const dutyFrac = Math.max(0.08, Math.min(0.45, (pulseMs - 0.8) / 2.2));
   ctx.strokeStyle = '#ff9436';
