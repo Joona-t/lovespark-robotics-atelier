@@ -24,6 +24,7 @@ import {
   createCreedPlaqueTexture,
   createLcdTexture,
 } from '../render/textures.js';
+import { ROOMMATE_CAD } from './cadTransforms.js';
 
 export function buildAtelierRoom(scene, propsData = {}) {
   const root = new THREE.Group();
@@ -141,53 +142,79 @@ export function buildAtelierRoom(scene, propsData = {}) {
   skyPlane.rotation.x = Math.PI / 2;
   root.add(skyPlane);
 
-  // ---- 5. Engraved Brass Creed Plaque above the Window Arch ----
+  // ---- 5. Engraved Brass Creed Plaque flush on headerWall front face (y = 273) ----
   const plaqueMat = new THREE.MeshBasicMaterial({ map: createCreedPlaqueTexture() });
   const plaque = new THREE.Mesh(new THREE.BoxGeometry(156, 4, 54), [
     frameMat, frameMat, frameMat, plaqueMat, frameMat, frameMat,
   ]);
-  plaque.position.set(0, 269, 294);
+  plaque.position.set(0, 271.0, 294);
   root.add(plaque);
 
   // ---- 6. Wooden Workshop Shelf (Left) holding Joona's REAL Roommate Robot ----
   const shelf = makeCelMesh(new THREE.BoxGeometry(168, 72, 10), frameMat, 0.8);
-  shelf.position.set(-300, 240, 120);
+  shelf.position.set(-300, 240, 120); // shelf top at z = 125
   root.add(shelf);
 
   const roommateGroup = new THREE.Group();
-  roommateGroup.position.set(-300, 232, 126);
+  roommateGroup.position.set(-300, 232, 125);
   roommateGroup.rotation.z = 0.28;
   root.add(roommateGroup);
 
+  const RM = ROOMMATE_CAD;
+  const rmScale = 0.68;
+  const rmUnit = new THREE.Group();
+  rmUnit.scale.setScalar(rmScale);
+  rmUnit.position.set(0, -RM.BACK_Y * 0.5 * rmScale, 0);
+  roommateGroup.add(rmUnit);
+
+  for (const sx of [-1, 1]) {
+    const foot = makeCelMesh(new THREE.BoxGeometry(...RM.FOOT_SIZE), { color: 0x3b404c }, 0.45);
+    foot.position.set(sx * RM.FOOT_X, RM.FOOT_Y, RM.FEET_H / 2);
+    rmUnit.add(foot);
+    const cheek = makeCelMesh(new THREE.CylinderGeometry(RM.CHEEK_R, RM.CHEEK_R, 2.6, 14), { color: 0xf48ab8 }, 0.35);
+    cheek.position.set(sx * RM.CHEEK_X, 1.4, RM.CHEEK_Z);
+    rmUnit.add(cheek);
+  }
   if (propsData.roommate_head) {
     const geo = decodePackedGeometry(propsData.roommate_head);
     const mesh = makeCelMesh(geo, { color: 0xf7f1e6, rimStrength: 0.26 }, 0.75);
-    mesh.rotation.x = -Math.PI / 2;
-    mesh.scale.setScalar(0.68);
-    const b = propsData.roommate_head.bbox;
-    mesh.position.z = (b[1][1] - b[0][1]) * 0.68 * 0.5;
-    roommateGroup.add(mesh);
+    mesh.rotation.x = RM.HEAD_ROT_X;
+    mesh.position.set(0, 0, RM.HEAD_POS_Z);
+    rmUnit.add(mesh);
   } else {
-    const body = makeCelMesh(new THREE.BoxGeometry(74, 48, 56), { color: 0xf7f1e6 }, 0.8);
-    body.position.z = 28;
-    roommateGroup.add(body);
+    const body = makeCelMesh(new THREE.BoxGeometry(RM.W, RM.BACK_Y, RM.H), { color: 0xf7f1e6 }, 0.8);
+    body.position.set(0, RM.BACK_Y / 2, RM.HEAD_POS_Z);
+    rmUnit.add(body);
   }
-  // Glowing blue 16x2 LCD mouth & pink antenna bobble on Roommate!
+  // Glowing blue 16x2 LCD, PIR dome eye, green nose & pink antenna seated in exact head.stl cutouts!
   const lcdScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(40, 13),
+    new THREE.PlaneGeometry(64.5, 17.5),
     new THREE.MeshBasicMaterial({ map: createLcdTexture('HELLO JOONA :)', 'ATELIER ONLINE') })
   );
-  lcdScreen.position.set(0, -25, 25);
+  lcdScreen.position.set(0, 0.1, RM.LCD_Z);
   lcdScreen.rotation.x = Math.PI / 2;
-  roommateGroup.add(lcdScreen);
+  rmUnit.add(lcdScreen);
 
-  const antennaStem = makeCelMesh(new THREE.CylinderGeometry(1.5, 1.5, 16, 12), { color: 0xd0d4da }, 0.4);
+  const shelfPir = makeCelMesh(
+    new THREE.SphereGeometry(RM.PIR_DOME_R, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5),
+    { color: 0xfaf7ef },
+    0.45
+  );
+  shelfPir.rotation.x = Math.PI;
+  shelfPir.position.set(0, 1.0, RM.PIR_Z);
+  rmUnit.add(shelfPir);
+
+  const shelfNose = makeCelMesh(new THREE.CylinderGeometry(RM.NOSE_CAP_R, RM.NOSE_CAP_R, 8.0, 14), { color: 0x2c9c69 }, 0.4);
+  shelfNose.position.set(0, 2.0, RM.NOSE_Z);
+  rmUnit.add(shelfNose);
+
+  const antennaStem = makeCelMesh(new THREE.CylinderGeometry(2.0, 2.0, RM.ANTENNA_STALK_H + 1, 12), { color: 0xf4efe4 }, 0.4);
   antennaStem.rotation.x = Math.PI / 2;
-  antennaStem.position.set(0, 0, 62);
-  roommateGroup.add(antennaStem);
-  const antennaBob = makeCelMesh(new THREE.SphereGeometry(5.5, 16, 12), { color: 0xf582b4 }, 0.55);
-  antennaBob.position.set(0, 0, 72);
-  roommateGroup.add(antennaBob);
+  antennaStem.position.set(0, RM.ANTENNA_Y, RM.ANTENNA_STALK_Z0 + RM.ANTENNA_STALK_H / 2);
+  rmUnit.add(antennaStem);
+  const antennaBob = makeCelMesh(new THREE.SphereGeometry(RM.ANTENNA_BALL_R, 16, 12), { color: 0xf582b4 }, 0.55);
+  antennaBob.position.set(0, RM.ANTENNA_Y, RM.ANTENNA_BALL_Z);
+  rmUnit.add(antennaBob);
 
   // ---- 7. Right Pegboard holding Joona's REAL Kipinä 75 Micro Drone Frame ----
   const pegboard = makeCelMesh(
@@ -195,9 +222,15 @@ export function buildAtelierRoom(scene, propsData = {}) {
     createCelMaterial({ color: 0xdfb98a, rimStrength: 0.08 }),
     0.85
   );
-  pegboard.position.set(308, 268, 160);
+  pegboard.position.set(308, 268, 160); // front face at y = 264
   root.add(pegboard);
 
+  // Two wooden pegs anchoring Kipinä 75 physically onto the pegboard
+  for (const px of [284, 332]) {
+    const peg = makeCelMesh(new THREE.CylinderGeometry(2.8, 2.8, 20, 10), frameMat, 0.35);
+    peg.position.set(px, 255, 162);
+    root.add(peg);
+  }
   if (propsData.kipina75) {
     const kGeo = decodePackedGeometry(propsData.kipina75);
     const kipina = makeCelMesh(
@@ -205,7 +238,8 @@ export function buildAtelierRoom(scene, propsData = {}) {
       { color: 0xff8a3d, transparent: true, opacity: 0.92, rimStrength: 0.35 },
       0.65
     );
-    kipina.position.set(308, 256, 162);
+    // rotX = +PI/2 maps local +Z (0..17) to -Y, so placing y = 263.5 seats rear flush on pegboard (y = 264)!
+    kipina.position.set(308, 263.5, 162);
     kipina.rotation.x = Math.PI / 2;
     kipina.rotation.z = 0.25;
     kipina.scale.setScalar(0.95);
@@ -257,7 +291,7 @@ export function buildAtelierRoom(scene, propsData = {}) {
     const b = propsData.cyborg_hand.bbox;
     const handTopZ = (b[1][2] - b[0][2]) * 0.85;
     const deskBall = makeCelMesh(new THREE.SphereGeometry(17, 24, 18), { color: 0xff9436, rimStrength: 0.32 }, 0.65);
-    deskBall.position.set(0, 0, handTopZ + 10);
+    deskBall.position.set(0, 2, handTopZ + 4); // nestled cleanly down inside the curled tendon fingers!
     handGroup.add(deskBall);
   }
 
@@ -293,13 +327,13 @@ export function buildAtelierRoom(scene, propsData = {}) {
   pencilEraser.position.set(0, -64, 0);
   pencil.add(pencilEraser);
 
-  // ---- 9. Articulated Brass Atelier Desk Lamp (foreshadows Act 4 Lamp Robot!) ----
+  // ---- 9. Articulated Brass Atelier Desk Lamp (Hierarchical joint chain — 0.00 mm joint gaps!) ----
   const lampGroup = new THREE.Group();
   lampGroup.position.set(-285, 178, 0);
   lampGroup.rotation.z = -0.58;
   root.add(lampGroup);
   const brassMat = createCelMaterial({ color: 0xd8ae52, rimStrength: 0.32 });
-  const lampShadeMat = createCelMaterial({ color: 0xf582b4, rimStrength: 0.28 }); // LoveSpark Sakura shade!
+  const lampShadeMat = createCelMaterial({ color: 0xf582b4, rimStrength: 0.28, side: THREE.DoubleSide }); // LoveSpark Sakura shade!
   const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4 });
 
   const lampBase = makeCelMesh(new THREE.CylinderGeometry(28, 34, 12, 24), brassMat, 0.75);
@@ -307,26 +341,48 @@ export function buildAtelierRoom(scene, propsData = {}) {
   lampBase.position.z = 6;
   lampGroup.add(lampBase);
 
-  const arm1 = makeCelMesh(new THREE.CylinderGeometry(4.5, 4.5, 118, 12), brassMat, 0.55);
-  arm1.rotation.x = Math.PI / 2 - 0.32;
-  arm1.position.set(0, -18, 62);
-  lampGroup.add(arm1);
+  // Lower brass shoulder joint centered on top of lampBase (z = 12)
+  const lampShoulder = new THREE.Group();
+  lampShoulder.position.set(0, 0, 12);
+  lampShoulder.rotation.x = -0.26; // tilts back slightly (+Y) before elbow reaches forward (-Y)!
+  lampGroup.add(lampShoulder);
+  lampShoulder.add(makeCelMesh(new THREE.SphereGeometry(6.8, 14, 12), brassMat, 0.45));
 
-  const arm2 = makeCelMesh(new THREE.CylinderGeometry(4, 4, 110, 12), brassMat, 0.55);
-  arm2.rotation.x = Math.PI / 2 + 0.72;
-  arm2.position.set(0, -68, 146);
-  lampGroup.add(arm2);
+  const arm1Len = 114;
+  const arm1 = makeCelMesh(new THREE.CylinderGeometry(4.5, 4.5, arm1Len, 12), brassMat, 0.55);
+  arm1.rotation.x = Math.PI / 2;
+  arm1.position.set(0, 0, arm1Len / 2);
+  lampShoulder.add(arm1);
 
+  // Elbow knuckle cleanly at top of arm1 (z = arm1Len)
+  const lampElbow = new THREE.Group();
+  lampElbow.position.set(0, 0, arm1Len);
+  lampElbow.rotation.x = 1.24; // bends gracefully forward (-Y) over the workbench!
+  lampShoulder.add(lampElbow);
+  lampElbow.add(makeCelMesh(new THREE.SphereGeometry(6.2, 14, 12), brassMat, 0.45));
+
+  const arm2Len = 104;
+  const arm2 = makeCelMesh(new THREE.CylinderGeometry(4.0, 4.0, arm2Len, 12), brassMat, 0.55);
+  arm2.rotation.x = Math.PI / 2;
+  arm2.position.set(0, 0, arm2Len / 2);
+  lampElbow.add(arm2);
+
+  // Lamp head swivel attached seamlessly at tip of arm2 (z = arm2Len); total X angle -0.44 rad aims shade open mouth (-Z) forward-down onto mat!
   const lampHead = new THREE.Group();
-  lampHead.position.set(0, -108, 180);
-  lampHead.rotation.x = 0.55;
-  lampGroup.add(lampHead);
+  lampHead.position.set(0, 0, arm2Len);
+  lampHead.rotation.x = -1.42;
+  lampElbow.add(lampHead);
 
+  const shadeCap = makeCelMesh(new THREE.CylinderGeometry(9.5, 11, 14, 18), brassMat, 0.5);
+  shadeCap.rotation.x = Math.PI / 2;
+  shadeCap.position.z = 5;
+  lampHead.add(shadeCap);
   const shade = makeCelMesh(new THREE.ConeGeometry(34, 42, 24, 1, true), lampShadeMat, 0.7);
   shade.rotation.x = Math.PI / 2;
+  shade.position.z = -18;
   lampHead.add(shade);
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(11, 16, 12), lampBulbMat);
-  bulb.position.z = -8;
+  bulb.position.z = -18;
   lampHead.add(bulb);
 
   // ---- 10. Sparky Cel-Shaded Desk Companion (gazes toward camera!) ----
@@ -338,6 +394,11 @@ export function buildAtelierRoom(scene, propsData = {}) {
   sparkyBase.rotation.x = Math.PI / 2;
   sparkyBase.position.z = 4;
   sparkyGroup.add(sparkyBase);
+
+  const sparkyNeck = makeCelMesh(new THREE.CylinderGeometry(10, 12, 6, 16), { color: 0xf5ead8 }, 0.45);
+  sparkyNeck.rotation.x = Math.PI / 2;
+  sparkyNeck.position.z = 10;
+  sparkyGroup.add(sparkyNeck);
 
   const sparkyHead = new THREE.Group();
   sparkyHead.position.set(0, 0, 29);

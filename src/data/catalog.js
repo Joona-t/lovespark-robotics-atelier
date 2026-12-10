@@ -248,7 +248,11 @@ export const ROBOT_FLEET_CATALOG = [
     massG: 97,
     partsLabel: 'base · yoke · cradle · 2× MG90S · Camera Module 3',
     sourceType: 'fleet',
-    layout: { base: [0, 0, 0], yoke: [0, 0, 26], cradle: [0, 0, 56] },
+    assembly: [
+      { part: 'base', pos: [5.3, 0, 0], rot: [0, 0, 0], color: '#f7f1e5', explode: [0, 0, -14] },
+      { part: 'yoke', pos: [0, -4.55, 30.5], rot: [0, 0, 0], color: '#f48ab8', explode: [0, 0, 18] },
+      { part: 'cradle', pos: [22.0, 0, 62.0], rot: [0, -Math.PI / 2, 0], color: '#38b2ac', explode: [24, 0, 34] },
+    ],
   },
   {
     id: 'p03_thrust_seesaw',
@@ -260,7 +264,10 @@ export const ROBOT_FLEET_CATALOG = [
     massG: 110,
     partsLabel: 'stand · guarded twin-rotor arm · 2× 8520 motors + 65 mm props',
     sourceType: 'fleet',
-    layout: { stand: [0, 0, 0], arm: [0, 0, 68] },
+    assembly: [
+      { part: 'stand', pos: [0, 0, 0], rot: [0, 0, 0], color: '#f7f1e5', explode: [0, 0, -12] },
+      { part: 'arm', pos: [0, 0, 91.0], rot: [0, 0, 0], color: '#f48ab8', explode: [0, 0, 34] },
+    ],
   },
   {
     id: 'p04_rover',
@@ -272,7 +279,12 @@ export const ROBOT_FLEET_CATALOG = [
     massG: 59,
     partsLabel: 'chassis · 2× wheels · sensor_bracket · N20 encoder motors',
     sourceType: 'fleet',
-    layout: { chassis: [0, 0, 14], wheel: [0, 42, 0], sensor_bracket: [44, 0, 22] },
+    assembly: [
+      { part: 'chassis', pos: [-32.5, 0, 8.0], rot: [-Math.PI, 0, 0], color: '#f7f1e5', explode: [0, 0, 16] },
+      { part: 'wheel', pos: [0, 36.0, 0], rot: [-Math.PI / 2, 0, 0], color: '#f48ab8', explode: [0, 28, 0] },
+      { part: 'wheel', pos: [0, -36.0, 0], rot: [Math.PI / 2, 0, 0], color: '#f48ab8', explode: [0, -28, 0] },
+      { part: 'sensor_bracket', pos: [15.0, 0, 8.0], rot: [0, 0, 0], color: '#38b2ac', explode: [26, 0, 24] },
+    ],
   },
   {
     id: 'p05_balancer',
@@ -284,7 +296,13 @@ export const ROBOT_FLEET_CATALOG = [
     massG: 59,
     partsLabel: 'motor_deck · mid_deck · top_deck · 2× wheels · MPU-6050',
     sourceType: 'fleet',
-    layout: { motor_deck: [0, 0, 14], mid_deck: [0, 0, 52], top_deck: [0, 0, 88], wheel: [0, 38, 0] },
+    assembly: [
+      { part: 'motor_deck', pos: [0, 0, 8.0], rot: [-Math.PI, 0, 0], color: '#f7f1e5', explode: [0, 0, 8] },
+      { part: 'mid_deck', pos: [0, 0, 48.0], rot: [0, 0, 0], color: '#38b2ac', explode: [0, 0, 26] },
+      { part: 'top_deck', pos: [0, 0, 91.0], rot: [0, 0, 0], color: '#f48ab8', explode: [0, 0, 44] },
+      { part: 'wheel', pos: [0, 36.0, 0], rot: [-Math.PI / 2, 0, 0], color: '#f48ab8', explode: [0, 28, 0] },
+      { part: 'wheel', pos: [0, -36.0, 0], rot: [Math.PI / 2, 0, 0], color: '#f48ab8', explode: [0, -28, 0] },
+    ],
   },
   {
     id: 'p06_gripper',
@@ -296,7 +314,10 @@ export const ROBOT_FLEET_CATALOG = [
     massG: 58,
     partsLabel: 'palm with fixed finger · actuated jaw · rubber pads',
     sourceType: 'fleet',
-    layout: { palm: [0, 0, 0], jaw: [26, 0, 14] },
+    assembly: [
+      { part: 'palm', pos: [25.5, 1.5, 0], rot: [0, 0, 0], color: '#f7f1e5', explode: [0, -14, 0] },
+      { part: 'jaw', pos: [38.0, 10.0, 30.5], rot: [0, 0, 0], color: '#f48ab8', explode: [0, 18, 22] },
+    ],
   },
   {
     id: 'p07_arm',
@@ -308,7 +329,14 @@ export const ROBOT_FLEET_CATALOG = [
     massG: 199,
     partsLabel: 'base · turret · upper_arm · forearm · palm · jaw',
     sourceType: 'fleet',
-    layout: { base: [0, 0, 0], turret: [0, 0, 24], upper_arm: [0, 0, 56], forearm: [54, 0, 96], palm: [108, 0, 96], jaw: [132, 0, 96] },
+    assembly: [
+      { part: 'base', pos: [-10.0, 0, 0], rot: [0, 0, 0], color: '#f7f1e5', explode: [0, 0, -16] },
+      { part: 'turret', pos: [0, -5.0, 44.4], rot: [0, 0, 0], color: '#38b2ac', explode: [0, 0, 14] },
+      { part: 'upper_arm', pos: [53.0, 13.8, 87.4], rot: [-Math.PI / 2, 0, 0], color: '#f48ab8', explode: [18, 18, 28] },
+      { part: 'forearm', pos: [138.0, -5.0, 87.4], rot: [-Math.PI / 2, 0, 0], color: '#f7f1e5', explode: [42, -14, 28] },
+      { part: 'palm', pos: [249.5, 13.5, 78.4], rot: [0, 0, 0], color: '#7c8cf8', explode: [64, 0, 22] },
+      { part: 'jaw', pos: [262.0, 22.0, 108.9], rot: [0, 0, 0], color: '#ff9436', explode: [74, 14, 38] },
+    ],
   },
   {
     id: 'p08_leg_stand',
@@ -318,9 +346,15 @@ export const ROBOT_FLEET_CATALOG = [
     teaches: 'Legged joint torque loads, actuator identification, vertical rail squats',
     spec: 'Squats within 1.4 mm RMS; knee peaks at 19% of stall torque',
     massG: 141,
-    partsLabel: 'stand_base · carriage · leg_link · foot · 3× smart servos',
+    partsLabel: 'stand_base · carriage · 2× leg_link · foot · 3× smart servos',
     sourceType: 'fleet',
-    layout: { stand_base: [0, 0, 0], foot: [0, 0, 12], leg_link: [0, 0, 52], carriage: [0, 0, 110] },
+    assembly: [
+      { part: 'stand_base', pos: [5.0, 0, 0], rot: [0, 0, 0], color: '#f7f1e5', explode: [0, 0, -14] },
+      { part: 'foot', pos: [8.0, 0, 6.0], rot: [0, 0, 0], color: '#ff9436', explode: [16, 0, 4] },
+      { part: 'leg_link', pos: [12.7, 0, 63.5], rot: [0, -Math.PI / 2, 0], color: '#38b2ac', explode: [18, 0, 18] },
+      { part: 'leg_link', pos: [12.7, 0, 123.5], rot: [0, -Math.PI / 2, 0], color: '#f48ab8', explode: [18, 0, 34] },
+      { part: 'carriage', pos: [-12.65, 0, 171.0], rot: [-Math.PI, 0, 0], color: '#7c8cf8', explode: [-16, 0, 46] },
+    ],
   },
   {
     id: 'p09_duckling',
@@ -330,9 +364,19 @@ export const ROBOT_FLEET_CATALOG = [
     teaches: 'Whole-body balance, hip-yaw 10-DOF gaits, mjlab GPU RL sim-to-real',
     spec: '294 g biped stands, squats, takes a shove (15% peak torque) → evolves into your Amanita muscaria Mushroom Walker!',
     massG: 102,
-    partsLabel: 'trunk · hip_roll_fork · leg_link · foot (original MIT CAD)',
+    partsLabel: 'trunk · 2× hip_roll_fork · 4× leg_link · 2× foot (original MIT CAD)',
     sourceType: 'fleet',
-    layout: { foot: [0, 0, 0], leg_link: [0, 0, 32], hip_roll_fork: [0, 0, 82], trunk: [0, 0, 108] },
+    assembly: [
+      { part: 'trunk', pos: [0, 0, 209.5], rot: [-Math.PI, 0, 0], color: '#f48ab8', explode: [0, 0, 48] },
+      { part: 'hip_roll_fork', pos: [0, 35.0, 188.5], rot: [-Math.PI, 0, 0], color: '#f7f1e5', explode: [0, 22, 34] },
+      { part: 'hip_roll_fork', pos: [0, -35.0, 188.5], rot: [-Math.PI, 0, 0], color: '#f7f1e5', explode: [0, -22, 34] },
+      { part: 'leg_link', pos: [12.7, 35.0, 117.5], rot: [0, -Math.PI / 2, 0], color: '#f7f1e5', explode: [0, 26, 18] },
+      { part: 'leg_link', pos: [12.7, -35.0, 117.5], rot: [0, -Math.PI / 2, 0], color: '#f7f1e5', explode: [0, -26, 18] },
+      { part: 'leg_link', pos: [12.7, 35.0, 57.5], rot: [0, -Math.PI / 2, 0], color: '#38b2ac', explode: [0, 26, 4] },
+      { part: 'leg_link', pos: [12.7, -35.0, 57.5], rot: [0, -Math.PI / 2, 0], color: '#38b2ac', explode: [0, -26, 4] },
+      { part: 'foot', pos: [8.0, 35.0, 0.0], rot: [0, 0, 0], color: '#ff9436', explode: [0, 24, -12] },
+      { part: 'foot', pos: [8.0, -35.0, 0.0], rot: [0, 0, 0], color: '#ff9436', explode: [0, -24, -12] },
+    ],
   },
   {
     id: 'p10_micro_quad',
@@ -344,7 +388,9 @@ export const ROBOT_FLEET_CATALOG = [
     massG: 22,
     partsLabel: 'one-piece guarded 80 mm frame · ESP32-S2 Mini · MPU-6050 · 4× 8520 motors',
     sourceType: 'fleet',
-    layout: { frame: [0, 0, 0] },
+    assembly: [
+      { part: 'frame', pos: [0, 0, 0], rot: [0, 0, 0], color: '#f48ab8', explode: [0, 0, 16] },
+    ],
   },
 ];
 

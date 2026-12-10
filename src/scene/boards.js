@@ -402,26 +402,43 @@ export function buildWorkbenchHardware() {
   const piCpu = makeCelMesh(new THREE.BoxGeometry(17, 17, 2.2), { color: 0xcbd0d8 }, 0.45);
   piCpu.position.set(-4, 0, 4.1);
   piGroup.add(piCpu);
+  const piGpio = makeCelMesh(new THREE.BoxGeometry(51, 5.4, 8.2), { color: 0x1e2026 }, 0.45);
+  piGpio.position.set(-8, 22, 6.2);
+  piGroup.add(piGpio);
   for (const [ux, uy, uw, uh, uz] of [[34, -18, 16, 16, 13], [34, 4, 17, 13, 15], [34, 20, 17, 13, 15]]) {
     const port = makeCelMesh(new THREE.BoxGeometry(uw, uh, uz), { color: 0xcfd4da }, 0.5);
     port.position.set(ux, uy, 3 + uz / 2);
     piGroup.add(port);
   }
-  // Curved grey 40-pin ribbon cable bridging Pi 5 -> T-board!
-  const ribbonCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-156, -44, 10),
-    new THREE.Vector3(-118, -50, 26),
-    new THREE.Vector3(-74, -68, 18),
-  ]);
-  const ribbonGeo = new THREE.TubeGeometry(ribbonCurve, 24, 3.6, 8, false);
-  ribbonGeo.scale(1, 3.2, 0.32);
-  const ribbonMesh = makeCelMesh(ribbonGeo, { color: 0x7e8794, rimStrength: 0.14 }, 0.45);
-  group.add(ribbonMesh);
+  // Proper flat 40-pin grey ribbon cable with red Pin-1 stripe bridging Pi 5 GPIO -> T-board socket!
+  // (Never scale world-space TubeGeometry vertices — sweep parallel ribbon strands in true world coordinates!)
+  const piSocketWorld = new THREE.Vector3(-156, -44, 10.5);
+  const tbSocketWorld = new THREE.Vector3(22 + colX(54) - 28, -68, 16.0);
+  const ribbonStrands = 7;
+  for (let s = 0; s < ribbonStrands; s++) {
+    const frac = (s / (ribbonStrands - 1) - 0.5); // -0.5 .. +0.5 across ribbon width
+    const p0 = piSocketWorld.clone().add(new THREE.Vector3(frac * 36, 0, 0));
+    const p1 = new THREE.Vector3(-130 + frac * 18, -46 + frac * 10, 26);
+    const p2 = new THREE.Vector3(-92 + frac * 8, -60 + frac * 22, 24);
+    const p3 = tbSocketWorld.clone().add(new THREE.Vector3(0, frac * 34, 0));
+    const strandCurve = new THREE.CatmullRomCurve3([p0, p1, p2, p3]);
+    const strandGeo = new THREE.TubeGeometry(strandCurve, 22, 1.35, 6, false);
+    const strandCol = s === 0 ? 0xd94848 : 0x868f9c; // red Pin-1 edge stripe!
+    const strand = makeCelMesh(strandGeo, { color: strandCol, rimStrength: 0.14 }, s === 0 || s === ribbonStrands - 1 ? 0.35 : 0.0);
+    group.add(strand);
+  }
 
   // ---- 4. Act 0 Interactive LED on the Breadboard (cols 24 anode, 26 cathode) ----
   const ledGroup = new THREE.Group();
   ledGroup.position.set(colX(25), rowY.c, 8.6);
   bbGroup.add(ledGroup);
+  // Two metallic silver axial leads dropping straight into holes c24 (+2.54) and c26 (-2.54)!
+  for (const lx of [-2.54, 2.54]) {
+    const leg = makeCelMesh(new THREE.CylinderGeometry(0.38, 0.38, 6.2, 8), { color: 0xc8ccd2 }, 0.18);
+    leg.rotation.x = Math.PI / 2;
+    leg.position.set(lx, 0, 3.1);
+    ledGroup.add(leg);
+  }
   const ledDomeMat = createCelMaterial({
     color: 0xff5a8a,
     emissive: 0xff2b6d,
@@ -430,9 +447,13 @@ export function buildWorkbenchHardware() {
     opacity: 0.88,
     rimStrength: 0.35,
   });
-  const ledDome = makeCelMesh(new THREE.CapsuleGeometry(3.2, 4.5, 8, 14), ledDomeMat, 0.45);
+  const ledCollar = makeCelMesh(new THREE.CylinderGeometry(3.6, 3.6, 1.2, 16), ledDomeMat, 0.35);
+  ledCollar.rotation.x = Math.PI / 2;
+  ledCollar.position.z = 6.2;
+  ledGroup.add(ledCollar);
+  const ledDome = makeCelMesh(new THREE.CapsuleGeometry(3.1, 4.2, 8, 14), ledDomeMat, 0.45);
   ledDome.rotation.x = Math.PI / 2;
-  ledDome.position.z = 9;
+  ledDome.position.z = 10.2;
   ledGroup.add(ledDome);
   const ledGlowLight = new THREE.PointLight(0xff4f9a, 0, 110);
   ledGlowLight.position.set(0, 0, 16);

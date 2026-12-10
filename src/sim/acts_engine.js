@@ -191,19 +191,20 @@ export class PanTiltTrackerSim {
     this.errSqHist = [];
     this.t = 0;
     this.autoOrbitTarget = true;
-    this.targetWorld = [0, 85, 65];
+    this.targetWorld = [0, 95, 84];
   }
   step(dt, powered = true) {
     this.t += dt;
     if (this.autoOrbitTarget) {
       const x = Math.sin(this.t * 1.15) * 68;
-      const y = 95 + Math.cos(this.t * 0.7) * 20;
-      const z = 72 + Math.sin(this.t * 1.7) * 26;
+      const y = 98 + Math.cos(this.t * 0.7) * 18;
+      const z = 84 + Math.sin(this.t * 1.7) * 26;
       this.targetWorld = [x, y, z];
     }
     const [tx, ty, tz] = this.targetWorld;
     this.targetAz = Math.atan2(tx, Math.max(20, ty));
-    this.targetEl = Math.atan2(tz - 56, Math.hypot(tx, ty));
+    // Exact P02 tilt axis height in Act 4: TILT_Z (62.0) * SCALE_ACT4 (1.35) = 83.7 mm
+    this.targetEl = Math.atan2(tz - 83.7, Math.hypot(tx, ty));
 
     if (powered) {
       const errAz = this.targetAz - this.pan;

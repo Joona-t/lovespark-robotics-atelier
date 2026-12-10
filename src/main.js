@@ -74,7 +74,7 @@ const CAMERA_PRESETS = {
   hero:   { pos: [26, -395, 198], target: [8, 45, 62] },
   top:    { pos: [12, -32, 315],  target: [12, -16, 8] },
   front:  { pos: [16, -265, 102], target: [12, 32, 62] },
-  shelf:  { pos: [35, -255, 195], target: [-155, 240, 175] },
+  shelf:  { pos: [-55, -245, 185], target: [-255, 220, 142] },
   board:  { pos: [0, -210, 170],  target: [0, 8, 22] },
   bottom: { pos: [0, -180, -120], target: [0, 0, 8] },
   robot:  { pos: [145, -245, 165], target: [0, 15, 56] },
