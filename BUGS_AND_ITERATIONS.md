@@ -68,3 +68,23 @@ Plan of record (not reopened): the narrated wiring video (`pi/ballbeam/video/nar
 
 ### Not done
 - The twin viewer (`prints/twin/viewer.html`) still numbers columns away from the T-board and has no `tb` anchors, so its "every wire end found" check cannot pass for T-board ends (true before this change too).
+
+## v1.3.1 (2026-12-11): prints only when physically made and documented
+
+Joona, 2026-12-11: "Only put the prints that I've physically made and taken pictures and videos of, nothing else." and "remove everything i have not physically printed and documented". Also: "Don't remove everything from LoveSpark Atelier": the 9 acts, boards, lessons, sims and Robot Lab CAD teaching twins stay.
+
+### Evidence used
+- The record of what Joona has printed and photographed (3d-agentic-studio `data/prints.json`, checked against the A1's print history) lists Pantheon lamp cover, Koi book nook, dragon on a ball, Roman set, Shenron plaque, Bleach bookmarks (two sets), Harribel stand and TPU phone case v1. No robot part is in it.
+- The Raspberry Pi archive (`prints/`, `drone/`, `prints/hand/`) holds renders, STLs and sim videos only; no photo or video files of a printed robot part were found. Its docs mention photos in text only (ball-and-beam stand/beam, BENCHMARK.md, 2026-11-15/16; Roommate head "printed (PLA)", ROADMAP.md), with no image file on disk. These stay out until the photos are added to the record.
+
+### Removed
+- **Bambu Lab A1 Print Lab:** the 5 builds (lamp_robot, esp_drone_p10, roommate_enclosure, amanita_walker, catch_cup) in `public/assets/models/bambu_builds.json`, their 28 STL downloads in `public/downloads/` (fit coupons included), the `cad_builds/` CAD sources with their 28 STEP files (used only by these builds), `tools/import_bambu_builds.py`, the `import:bambu` script, `buildBambuBuildPreview()`, the "Bambu A1 Prints" sub-tab, build picker and STL download list in `main.js`, and their CSS (`.fil-*`, `.print-part-*`).
+- **Atelier room print props** presented as "Joona's REAL 3D-printed": Roommate on the shelf, Kipinä 75 on the pegboard, Cyborg Tendon Hand with the TPU ball. Shelf and pegboard stay as plain decor. Their meshes (`kipina75`, `cyborg_hand`, unused `fit_gauge`) are dropped from `atelier_props.json` and from `tools/import_robot_lab.py`; `roommate_head` stays for the Act 2 teaching twin. The "Roommate Shelf" camera preset now pointed at an empty shelf and is removed.
+- **Wording:** "your printed cream-and-pink head", "Printed cream-and-pink enclosure", "Joona's real 3D-printed Robot Lab meshes", "11 real 3D-printed robots", "Real printed head.stl", "catch your 40 mm TPU ball", README's print lab and "real imported 3D prints" lines. "Robots (16)" tab count is now 11.
+- Bytes removed from the tree: 18,962,473 (cad_builds 9.04 MB, downloads 5.18 MB, bambu_builds.json 2.94 MB, atelier_props.json 2.70 → 0.90 MB).
+
+### Checks added (each fails on 2389116)
+- `scripts/verify_visual.py`: the Robots view must have no STL download link, Bambu picker or collection switcher, exactly 11 twin chips, a "Robots (11)" tab, no `shelf` camera chip, and no visible sentence containing the word "printed". `VERIFY_SHOTS=<dir>` writes screenshots elsewhere; 375 px workbench and robots screenshots added.
+
+### Not done
+- If Joona photographs a printed robot part (the ball-and-beam and the Roommate head are the likely ones), add it to `prints.json` first; only then may the Atelier call it a print.
