@@ -17,7 +17,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-SHOTS = ROOT / ".verify-shots"
+SHOTS = Path(os.environ["VERIFY_SHOTS"]) if os.environ.get("VERIFY_SHOTS") else ROOT / ".verify-shots"
 PORT = 4189
 URL = f"http://127.0.0.1:{PORT}/"
 
@@ -157,7 +157,7 @@ def check_svg_layout(page, sel, label):
 
 
 def main():
-    SHOTS.mkdir(exist_ok=True)
+    SHOTS.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
     env["PORT"] = str(PORT)
     proc = subprocess.Popen(
@@ -283,31 +283,21 @@ def main():
             layout_issues += check_layout_geometry(page, "1440-boards-labels")
             page.screenshot(path=str(SHOTS / "v1_boards_pi5_labels.png"))
 
-            # Robots (16): Bambu Lab A1 Print Lab (all 5 MuJoCo-verified builds + STL download links!)
+            # Robots: Robot Lab CAD teaching twins only. No print lab, no STL downloads,
+            # no "printed" claims (Joona 2026-12-11: only prints he has physically made
+            # and photographed; no robot part is in that record).
             page.click("[data-mode='robots']")
             page.wait_for_timeout(850)
-            layout_issues += check_layout_geometry(page, "1440-robots-bambu-lamp")
-            assert page.locator(".print-part-dl").count() >= 5, "Expected downloadable STL links on Lamp Robot"
-            page.screenshot(path=str(SHOTS / "v1_bambu_lamp_robot.png"))
-
-            # Check ESP-Drone P10 + Roommate Kit + Amanita P11 + Catch Cup in Bambu A1 Print Lab!
-            page.click("[data-pick-bambu='esp_drone_p10']")
-            page.wait_for_timeout(700)
-            page.screenshot(path=str(SHOTS / "v1_bambu_esp_drone.png"))
-            page.click("[data-pick-bambu='roommate_enclosure']")
-            page.wait_for_timeout(700)
-            page.screenshot(path=str(SHOTS / "v1_bambu_roommate.png"))
-            page.click("[data-pick-bambu='amanita_walker']")
-            page.wait_for_timeout(700)
-            page.screenshot(path=str(SHOTS / "v1_bambu_amanita.png"))
-            page.click("[data-pick-bambu='catch_cup']")
-            page.wait_for_timeout(700)
-            page.screenshot(path=str(SHOTS / "v1_bambu_catch_cup.png"))
-
-            # Verify switching to Robot Lab (11) works cleanly
-            page.click("[data-robot-col='fleet']")
-            page.wait_for_timeout(600)
             layout_issues += check_layout_geometry(page, "1440-robots-fleet")
+            assert page.locator(".print-part-dl, [data-pick-bambu], [data-robot-col], a[download]").count() == 0, \
+                "Print lab UI (STL downloads / Bambu build picker) must not exist"
+            assert page.locator("[data-pick-robot]").count() == 11, "Expected 11 Robot Lab twin chips"
+            robots_tab = page.inner_text("[data-mode='robots']")
+            assert robots_tab.strip() == "Robots (11)", f"Robots tab count out of date: {robots_tab!r}"
+            assert page.locator("[data-cam='shelf']").count() == 0, "Empty-shelf camera preset must be gone"
+            page.screenshot(path=str(SHOTS / "v1_robots_fleet.png"))
+            printed_hits = page.evaluate("""() => (document.body.innerText.match(/[^.\\n]*\\bprinted\\b[^.\\n]*/gi) || [])""")
+            assert not printed_hits, f"Unverified 'printed' claim visible in UI: {printed_hits[:3]}"
 
             # Aizome Night + OpenDyslexic on Act 8 Catch Finale!
             page.select_option("#theme-select", "aizome")
@@ -324,6 +314,14 @@ def main():
                 page.set_viewport_size({"width": vw, "height": vh})
                 page.wait_for_timeout(450)
                 layout_issues += check_layout_geometry(page, f"{vw}x{vh}-v1")
+                if vw == 375:
+                    page.click("[data-mode='workbench']")
+                    page.wait_for_timeout(700)
+                    page.screenshot(path=str(SHOTS / "v1_375_workbench.png"))
+                    page.click("[data-mode='robots']")
+                    page.wait_for_timeout(700)
+                    layout_issues += check_layout_geometry(page, "375x812-robots")
+                    page.screenshot(path=str(SHOTS / "v1_375_robots_fleet.png"))
 
             browser.close()
     finally:

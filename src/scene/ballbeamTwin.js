@@ -10,7 +10,7 @@
 import * as THREE from '../../public/vendor/three.bundle.js';
 import { makeCelMesh, decodePackedGeometry, createCelMaterial } from '../render/celShader.js';
 import { createLcdTexture } from '../render/textures.js';
-import { ROOMMATE_CAD, P03_CAD, P05_CAD, P08_CAD, P09_CAD } from './cadTransforms.js';
+import { ROOMMATE_CAD, P03_CAD, P05_CAD, P08_CAD } from './cadTransforms.js';
 
 export function buildBallBeamTwin(twinData, registerPin) {
   const root = new THREE.Group();
@@ -375,122 +375,6 @@ export function buildRobotFleetPreview(robotDef, fleetData, propsData) {
   box.getCenter(center);
   const maxDim = Math.max(size.x, size.y, size.z, 1);
   const scale = 135 / maxDim;
-  group.scale.setScalar(scale);
-  group.position.set(-center.x * scale, -center.y * scale, -box.min.z * scale + 2);
-
-  return {
-    group,
-    setExplode(amount) {
-      for (const e of entries) {
-        e.mesh.position.copy(e.home).addScaledVector(e.dir, amount);
-      }
-    },
-  };
-}
-
-/**
- * Build any of Joona's 5 MuJoCo-verified Bambu Lab A1 printable robot builds
- * (Lamp Robot, ESP-Drone P10, Roommate Kit, Amanita P11, Catch Cup) with
- * filament-matched cel shading (PETG Basic, translucent glowing PETG, matte TPU 95A)
- * and smooth per-part Exploded CAD animation!
- */
-export function buildBambuBuildPreview(buildDef, fleetData = {}, propsData = {}) {
-  const group = new THREE.Group();
-  const entries = [];
-  const meshes = buildDef.meshes || {};
-
-  // Show real already-printed mating hardware in soft translucent studio context so every fit is 100% clear!
-  if (buildDef.id === 'roommate_enclosure' && propsData?.roommate_head) {
-    const headGeo = decodePackedGeometry(propsData.roommate_head);
-    const headMesh = makeCelMesh(
-      headGeo,
-      { color: 0xfbf4e8, transparent: true, opacity: 0.48, emissive: 0xfbf4e8, emissiveIntensity: 0.14, rimStrength: 0.30 },
-      0.55
-    );
-    if (headMesh.material) headMesh.material.depthWrite = false;
-    headMesh.rotation.x = -Math.PI / 2;
-    headMesh.position.set(0, 0, 60);
-    group.add(headMesh);
-    entries.push({ mesh: headMesh, home: headMesh.position.clone(), dir: new THREE.Vector3(0, -14, 0) });
-  } else if (buildDef.id === 'amanita_walker' && fleetData?.p09_duckling) {
-    const p09 = fleetData.p09_duckling;
-    const C = P09_CAD;
-    const ghostOpt = { color: 0xdfe7e2, transparent: true, opacity: 0.68, rimStrength: 0.22 };
-    // Trunk deck top at z = 132.0 (matches amanita_gills_collar underside at z = 132.2) -> hip roll axis at z = 102.0
-    if (p09.trunk) {
-      const tMesh = makeCelMesh(decodePackedGeometry(p09.trunk), ghostOpt, 0.52);
-      tMesh.rotation.set(...C.TRUNK_ROT);
-      tMesh.position.set(0, 0, 132.0);
-      group.add(tMesh);
-      entries.push({ mesh: tMesh, home: tMesh.position.clone(), dir: new THREE.Vector3(0, 0, 6) });
-    }
-    for (const sy of [-1, 1]) {
-      if (p09.hip_roll_fork) {
-        const hrMesh = makeCelMesh(decodePackedGeometry(p09.hip_roll_fork), ghostOpt, 0.48);
-        hrMesh.rotation.set(...C.HIP_FORK_ROT);
-        hrMesh.position.set(0, sy * C.HIP_Y, 102.0 + 9.0);
-        group.add(hrMesh);
-        entries.push({ mesh: hrMesh, home: hrMesh.position.clone(), dir: new THREE.Vector3(0, sy * 14, 2) });
-      }
-      if (p09.foot) {
-        // Foot sole sits inside walker_grip_sole_tpu pocket at z = 2.6 -> ankle axis at z = 20.6
-        const fMesh = makeCelMesh(decodePackedGeometry(p09.foot), ghostOpt, 0.52);
-        fMesh.position.set(8.0, sy * C.HIP_Y, 2.6);
-        group.add(fMesh);
-        entries.push({ mesh: fMesh, home: fMesh.position.clone(), dir: new THREE.Vector3(0, sy * 14, -8) });
-      }
-      if (p09.leg_link) {
-        // Right-side-up leg links (-PI/2 around Y!) in a crouched ready stance bridging hip_pitch (z=60.5) -> ankle (z=20.6)
-        const thigh = makeCelMesh(decodePackedGeometry(p09.leg_link), ghostOpt, 0.48);
-        thigh.rotation.set(0, -Math.PI / 2, 0);
-        thigh.position.set(12.7, sy * C.HIP_Y, 64.0);
-        group.add(thigh);
-        entries.push({ mesh: thigh, home: thigh.position.clone(), dir: new THREE.Vector3(0, sy * 16, 0) });
-      }
-    }
-  } else if (buildDef.id === 'lamp_robot') {
-    // 4" Lazy-Susan steel bearing (102 x 102 x 9 mm) seated at exact z = 24.5..33.5 mm between base & turret!
-    const lsGeo = new THREE.BoxGeometry(102, 102, 8.6);
-    const lsMesh = makeCelMesh(lsGeo, { color: 0xb0bac6, rimStrength: 0.35 }, 0.55);
-    lsMesh.position.set(0, 0, 29.0);
-    group.add(lsMesh);
-    entries.push({ mesh: lsMesh, home: lsMesh.position.clone(), dir: new THREE.Vector3(0, 0, -10) });
-  }
-
-  for (const item of buildDef.assembly || []) {
-    const packed = meshes[item.part];
-    if (!packed) continue;
-    const geo = decodePackedGeometry(packed);
-    const col = new THREE.Color(item.color || '#f6f0e2');
-    const isTrans = Boolean(item.translucent);
-    const mesh = makeCelMesh(
-      geo,
-      {
-        color: col,
-        transparent: isTrans,
-        opacity: isTrans ? 0.80 : 1.0,
-        emissive: isTrans ? col : 0x000000,
-        emissiveIntensity: isTrans ? 0.14 : 0.0,
-        rimStrength: isTrans ? 0.42 : 0.28,
-      },
-      isTrans ? 0.52 : 0.72
-    );
-    const home = new THREE.Vector3(...(item.pos || [0, 0, 0]));
-    mesh.position.copy(home);
-    if (item.rot) mesh.rotation.set(item.rot[0], item.rot[1], item.rot[2]);
-    group.add(mesh);
-    const dir = new THREE.Vector3(...(item.explode || [0, 0, 24]));
-    entries.push({ mesh, home, dir });
-  }
-
-  // Normalize onto cutting mat hero stage
-  const box = new THREE.Box3().setFromObject(group);
-  const size = new THREE.Vector3();
-  const center = new THREE.Vector3();
-  box.getSize(size);
-  box.getCenter(center);
-  const maxDim = Math.max(size.x, size.y, size.z, 1);
-  const scale = 112 / maxDim;
   group.scale.setScalar(scale);
   group.position.set(-center.x * scale, -center.y * scale, -box.min.z * scale + 2);
 

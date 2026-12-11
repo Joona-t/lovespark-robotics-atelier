@@ -411,7 +411,7 @@ export function createCreedPlaqueTexture() {
 }
 
 /**
- * Glowing 16x2 LCD character texture for Roommate on the atelier shelf!
+ * Glowing 16x2 LCD character texture for the Roommate LCD (Act 2 twin).
  */
 export function createLcdTexture(line1 = 'HELLO JOONA :)', line2 = 'ATELIER READY!') {
   const [c, ctx] = makeCanvas(320, 96);

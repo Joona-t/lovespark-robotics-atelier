@@ -1,6 +1,6 @@
 /**
  * Articulated 3D Hardware Twins for Acts 1, 2, 4, 5, 6, 7, and 8 (Z-up, mm).
- * Every build uses Joona's real imported Robot Lab CAD STLs with exact 0.00 mm
+ * Every build uses Joona's imported Robot Lab CAD STLs with exact 0.00 mm
  * body-frame transforms (`cadTransforms.js`) and welded smooth-normal Bandai Namco
  * x Ghibli cel outlines!
  */
@@ -105,7 +105,7 @@ export function buildAct1Twin() {
 }
 
 // ============================================================================
-// ACT 2: Joona's Real Roommate Desk Companion (Exact roommate_concept.py CAD!)
+// ACT 2: Roommate Desk Companion (Exact roommate_concept.py CAD!)
 // ============================================================================
 export function buildAct2Twin(propsData = {}) {
   const root = new THREE.Group();
@@ -132,7 +132,7 @@ export function buildAct2Twin(propsData = {}) {
     unit.add(foot);
   }
 
-  // Real printed head.stl restored to exact body frame: x=[-70,70], y=[0,57.6], z=[8,112]
+  // head.stl CAD mesh restored to exact body frame: x=[-70,70], y=[0,57.6], z=[8,112]
   if (propsData.roommate_head) {
     const geo = decodePackedGeometry(propsData.roommate_head);
     const head = makeCelMesh(geo, { color: 0xf7f1e6, rimStrength: 0.28 }, 0.78);
@@ -737,7 +737,7 @@ export function buildAct7Twin(fleetData = {}) {
     const rollServo = makeXl330(true);
     hipRoll.add(rollServo);
 
-    // Real hip_roll_fork flipped upright (inverse of print_rot=("x", 180))
+    // hip_roll_fork CAD mesh flipped upright (inverse of print_rot=("x", 180))
     if (p09.hip_roll_fork) {
       const forkMesh = makeCelMesh(decodePackedGeometry(p09.hip_roll_fork), { color: 0xf7f1e5, rimStrength: 0.28 }, 0.62);
       forkMesh.rotation.set(...C.HIP_FORK_ROT);

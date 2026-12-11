@@ -185,13 +185,12 @@ def export_ballbeam_twin():
 
 
 def export_atelier_props():
-    """Import Joona's signature desk props (Roommate head, Cyborg Hand, Kipina 75)."""
+    """Import the Roommate head CAD mesh used by the Act 2 teaching twin."""
     props = {}
     candidates = {
+        # Roommate head CAD only (Act 2 teaching twin). Hand, Kipina 75 and fit gauge props were
+        # removed 2026-12-11: the Atelier shows no print props without Joona's photos of the print.
         "roommate_head": (RPI_ARCHIVE / "prints/head.stl", True, True),
-        "cyborg_hand": (RPI_ARCHIVE / "prints/hand/cyborg_A_tendon.stl", True, True),
-        "kipina75": (RPI_ARCHIVE / "drone/kipina75.stl", True, True),
-        "fit_gauge": (RPI_ARCHIVE / "prints/ballbeam/fit_gauge.stl", True, True),
     }
     for key, (path, recenter, zf) in candidates.items():
         if path.exists():

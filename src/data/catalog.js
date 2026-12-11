@@ -232,7 +232,7 @@ export const ROBOT_FLEET_CATALOG = [
     name: 'Roommate Desk Companion',
     status: 'CAD Twin Loaded',
     teaches: '16×2 LCD 4-bit wiring (RS 25, E 24, D4–7), PIR motion events, DHT11 telemetry',
-    spec: 'Printed cream-and-pink enclosure, verified breadboard circuit, reserved GPIO map',
+    spec: 'Cream-and-pink CAD enclosure (head.stl design), verified breadboard circuit, reserved GPIO map',
     massG: 120,
     partsLabel: 'head.stl · LCD 1602A · PIR HC-SR501 · DHT11 · tactile button',
     sourceType: 'prop',
@@ -416,7 +416,7 @@ export const CAMPAIGN_ACTS = [
     num: 'Act 2',
     title: 'Hello, Roommate!',
     playable: true,
-    summary: 'Wire your real 16×2 LCD (RS 25, E 24, D4–7 23/22/5/6, 220 Ω backlight), PIR motion sensor, and DHT11 into your printed cream-and-pink head!',
+    summary: 'Wire your real 16×2 LCD (RS 25, E 24, D4–7 23/22/5/6, 220 Ω backlight), PIR motion sensor, and DHT11 into the cream-and-pink Roommate head design!',
     concepts: ['4-bit LCD protocol', 'Contrast V0 pot', 'PIR & DHT11 telemetry'],
   },
   {
@@ -464,7 +464,7 @@ export const CAMPAIGN_ACTS = [
     num: 'Act 8',
     title: 'Two Robots Playing Catch',
     playable: true,
-    summary: 'Finale · Two LoveSpark P07 Desktop Arms solving analytical 2-link Inverse Kinematics to toss & catch your 40 mm TPU honeycomb ball!',
+    summary: 'Finale · Two LoveSpark P07 Desktop Arms solving analytical 2-link Inverse Kinematics to toss & catch a 40 mm honeycomb ball!',
     concepts: ['2-Link Inverse Kinematics', 'Ballistic arcs', 'Embodied Vision-to-Action'],
   },
 ];

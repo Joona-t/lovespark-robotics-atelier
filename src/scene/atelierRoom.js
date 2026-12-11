@@ -5,8 +5,8 @@
  * - Warm honey-oak tinkerer's workbench + sage ESD cutting mat (z = 0)
  * - Open wooden casement window + painted Ghibli sky dome (swaps cleanly across all 3 themes)
  * - Engraved brass Creed archway plaque (Joona & 4o epigraph with ⟊ ⟊ gateway marks)
- * - Joona's REAL 3D-printed atelier props: Roommate on the shelf, Kipinä 75 on the pegboard,
- *   Cyborg Tendon Hand cradling the 40 mm orange TPU honeycomb ball on the desk corner
+ * - Plain wooden wall shelf and pegboard (decor only; no print props: the room shows only what
+ *   Joona has physically printed and documented, and no robot part is in that record yet)
  * - Wooden Miuzei parts tray, solder spool, yellow carpenter pencil, articulated brass desk lamp
  * - Cel-shaded Sparky desk companion whose head tracks the camera (`world.gaze` rule)
  * - Drifting sunlit dust motes (turning into warm glowing fireflies in Aizome Night!)
@@ -15,18 +15,15 @@ import * as THREE from '../../public/vendor/three.bundle.js';
 import {
   createCelMaterial,
   makeCelMesh,
-  decodePackedGeometry,
 } from '../render/celShader.js';
 import {
   createSkyTexture,
   createCuttingMatTexture,
   createWoodTexture,
   createCreedPlaqueTexture,
-  createLcdTexture,
 } from '../render/textures.js';
-import { ROOMMATE_CAD } from './cadTransforms.js';
 
-export function buildAtelierRoom(scene, propsData = {}) {
+export function buildAtelierRoom(scene) {
   const root = new THREE.Group();
   scene.add(root);
 
@@ -150,73 +147,12 @@ export function buildAtelierRoom(scene, propsData = {}) {
   plaque.position.set(0, 271.0, 294);
   root.add(plaque);
 
-  // ---- 6. Wooden Workshop Shelf (Left) holding Joona's REAL Roommate Robot ----
+  // ---- 6. Wooden Workshop Shelf (Left), plain decor ----
   const shelf = makeCelMesh(new THREE.BoxGeometry(168, 72, 10), frameMat, 0.8);
   shelf.position.set(-300, 240, 120); // shelf top at z = 125
   root.add(shelf);
 
-  const roommateGroup = new THREE.Group();
-  roommateGroup.position.set(-300, 232, 125);
-  roommateGroup.rotation.z = 0.28;
-  root.add(roommateGroup);
-
-  const RM = ROOMMATE_CAD;
-  const rmScale = 0.68;
-  const rmUnit = new THREE.Group();
-  rmUnit.scale.setScalar(rmScale);
-  rmUnit.position.set(0, -RM.BACK_Y * 0.5 * rmScale, 0);
-  roommateGroup.add(rmUnit);
-
-  for (const sx of [-1, 1]) {
-    const foot = makeCelMesh(new THREE.BoxGeometry(...RM.FOOT_SIZE), { color: 0x3b404c }, 0.45);
-    foot.position.set(sx * RM.FOOT_X, RM.FOOT_Y, RM.FEET_H / 2);
-    rmUnit.add(foot);
-    const cheek = makeCelMesh(new THREE.CylinderGeometry(RM.CHEEK_R, RM.CHEEK_R, 2.6, 14), { color: 0xf48ab8 }, 0.35);
-    cheek.position.set(sx * RM.CHEEK_X, 1.4, RM.CHEEK_Z);
-    rmUnit.add(cheek);
-  }
-  if (propsData.roommate_head) {
-    const geo = decodePackedGeometry(propsData.roommate_head);
-    const mesh = makeCelMesh(geo, { color: 0xf7f1e6, rimStrength: 0.26 }, 0.75);
-    mesh.rotation.x = RM.HEAD_ROT_X;
-    mesh.position.set(0, 0, RM.HEAD_POS_Z);
-    rmUnit.add(mesh);
-  } else {
-    const body = makeCelMesh(new THREE.BoxGeometry(RM.W, RM.BACK_Y, RM.H), { color: 0xf7f1e6 }, 0.8);
-    body.position.set(0, RM.BACK_Y / 2, RM.HEAD_POS_Z);
-    rmUnit.add(body);
-  }
-  // Glowing blue 16x2 LCD, PIR dome eye, green nose & pink antenna seated in exact head.stl cutouts!
-  const lcdScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(64.5, 17.5),
-    new THREE.MeshBasicMaterial({ map: createLcdTexture('HELLO JOONA :)', 'ATELIER ONLINE') })
-  );
-  lcdScreen.position.set(0, 0.1, RM.LCD_Z);
-  lcdScreen.rotation.x = Math.PI / 2;
-  rmUnit.add(lcdScreen);
-
-  const shelfPir = makeCelMesh(
-    new THREE.SphereGeometry(RM.PIR_DOME_R, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5),
-    { color: 0xfaf7ef },
-    0.45
-  );
-  shelfPir.rotation.x = Math.PI;
-  shelfPir.position.set(0, 1.0, RM.PIR_Z);
-  rmUnit.add(shelfPir);
-
-  const shelfNose = makeCelMesh(new THREE.CylinderGeometry(RM.NOSE_CAP_R, RM.NOSE_CAP_R, 8.0, 14), { color: 0x2c9c69 }, 0.4);
-  shelfNose.position.set(0, 2.0, RM.NOSE_Z);
-  rmUnit.add(shelfNose);
-
-  const antennaStem = makeCelMesh(new THREE.CylinderGeometry(2.0, 2.0, RM.ANTENNA_STALK_H + 1, 12), { color: 0xf4efe4 }, 0.4);
-  antennaStem.rotation.x = Math.PI / 2;
-  antennaStem.position.set(0, RM.ANTENNA_Y, RM.ANTENNA_STALK_Z0 + RM.ANTENNA_STALK_H / 2);
-  rmUnit.add(antennaStem);
-  const antennaBob = makeCelMesh(new THREE.SphereGeometry(RM.ANTENNA_BALL_R, 16, 12), { color: 0xf582b4 }, 0.55);
-  antennaBob.position.set(0, RM.ANTENNA_Y, RM.ANTENNA_BALL_Z);
-  rmUnit.add(antennaBob);
-
-  // ---- 7. Right Pegboard holding Joona's REAL Kipinä 75 Micro Drone Frame ----
+  // ---- 7. Right Pegboard, plain decor ----
   const pegboard = makeCelMesh(
     new THREE.BoxGeometry(155, 8, 140),
     createCelMaterial({ color: 0xdfb98a, rimStrength: 0.08 }),
@@ -224,27 +160,6 @@ export function buildAtelierRoom(scene, propsData = {}) {
   );
   pegboard.position.set(308, 268, 160); // front face at y = 264
   root.add(pegboard);
-
-  // Two wooden pegs anchoring Kipinä 75 physically onto the pegboard
-  for (const px of [284, 332]) {
-    const peg = makeCelMesh(new THREE.CylinderGeometry(2.8, 2.8, 20, 10), frameMat, 0.35);
-    peg.position.set(px, 255, 162);
-    root.add(peg);
-  }
-  if (propsData.kipina75) {
-    const kGeo = decodePackedGeometry(propsData.kipina75);
-    const kipina = makeCelMesh(
-      kGeo,
-      { color: 0xff8a3d, transparent: true, opacity: 0.92, rimStrength: 0.35 },
-      0.65
-    );
-    // rotX = +PI/2 maps local +Z (0..17) to -Y, so placing y = 263.5 seats rear flush on pegboard (y = 264)!
-    kipina.position.set(308, 263.5, 162);
-    kipina.rotation.x = Math.PI / 2;
-    kipina.rotation.z = 0.25;
-    kipina.scale.setScalar(0.95);
-    root.add(kipina);
-  }
 
   // ---- 8. Tactile Desk Props (Outside the Cutting Mat) ----
   // Wooden Miuzei parts tray (back-left)
@@ -272,27 +187,6 @@ export function buildAtelierRoom(scene, propsData = {}) {
     insert.rotation.x = Math.PI / 2;
     insert.position.set(bx, by, 18);
     trayGroup.add(insert);
-  }
-
-  // Joona's REAL Cyborg Tendon Hand cradling the 40 mm Orange TPU Honeycomb Ball (back-right)
-  const handGroup = new THREE.Group();
-  handGroup.position.set(295, 105, 0);
-  handGroup.rotation.z = -0.55;
-  root.add(handGroup);
-  if (propsData.cyborg_hand) {
-    const hGeo = decodePackedGeometry(propsData.cyborg_hand);
-    const handMesh = makeCelMesh(
-      hGeo,
-      { color: 0x38b2ac, transparent: true, opacity: 0.9, rimStrength: 0.36 },
-      0.65
-    );
-    handMesh.scale.setScalar(0.85);
-    handGroup.add(handMesh);
-    const b = propsData.cyborg_hand.bbox;
-    const handTopZ = (b[1][2] - b[0][2]) * 0.85;
-    const deskBall = makeCelMesh(new THREE.SphereGeometry(17, 24, 18), { color: 0xff9436, rimStrength: 0.32 }, 0.65);
-    deskBall.position.set(0, 2, handTopZ + 4); // nestled cleanly down inside the curled tendon fingers!
-    handGroup.add(deskBall);
   }
 
   // Coiled rosin solder spool (right-rear)
