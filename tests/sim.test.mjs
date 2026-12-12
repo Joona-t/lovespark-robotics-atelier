@@ -337,3 +337,44 @@ test('P01 servo: pulse at +-0.30 rad is 1.5 +- 0.19 ms (SG90-class), and the bea
   }
   assert.ok(maxTilt <= 0.30 + 1e-9, `beam reached ${maxTilt} rad`);
 });
+
+test('v2.0.0 Ohm’s Law resistor currents (mA), power (mW), thermal overload & live net inspection', () => {
+  const res = evaluateCircuit({ wires: stepWires(), resistors: stepResistors(), checkRoommatePins: true, mode: 'ballbeam' });
+  const r1 = res.resistorStates.get('r1');
+  const r2 = res.resistorStates.get('r2');
+  assert.ok(r1 && Math.abs(r1.currentMa - 1.67) < 0.05, `Expected r1 ~1.67 mA, got ${r1?.currentMa}`);
+  assert.ok(Math.abs(r1.powerMw - 2.78) < 0.1, `Expected r1 ~2.78 mW, got ${r1?.powerMw}`);
+  assert.equal(r1.overloaded, false);
+  assert.ok(r2 && Math.abs(r2.currentMa - 1.67) < 0.05, `Expected r2 ~1.67 mA, got ${r2?.currentMa}`);
+  assert.ok(Math.abs(r2.powerMw - 5.56) < 0.1, `Expected r2 ~5.56 mW, got ${r2?.powerMw}`);
+
+  const net15 = res.inspectNet('bb', 'f15');
+  assert.ok(Math.abs(net15.volts - 3.33) < 0.05, `Expected f15 3.33 V, got ${net15.volts}`);
+  assert.ok(net15.members.length >= 2, 'f15 net must report connected members for hover X-ray');
+
+  // Act 0 series 220 ohm resistor branch current & power
+  const act0Wires = ACT0_LED_STEPS.filter((s) => s.type === 'wire').map((s) => s.wire);
+  const act0Resistors = ACT0_LED_STEPS.filter((s) => s.type === 'resistor').map((s) => s.resistor);
+  const act0Res = evaluateCircuit({
+    wires: act0Wires,
+    resistors: act0Resistors,
+    leds: [{ id: 'led1', anode: ['bb', 'c24'], cathode: ['bb', 'c26'], vf: 2.0 }],
+    mode: 'act0_led',
+  });
+  const rLed = act0Res.resistorStates.get('r_led');
+  assert.ok(rLed && Math.abs(rLed.currentMa - 5.91) < 0.1, `Expected r_led ~5.91 mA, got ${rLed?.currentMa}`);
+  assert.ok(Math.abs(rLed.powerMw - 7.68) < 0.2, `Expected r_led ~7.68 mW, got ${rLed?.powerMw}`);
+
+  // Bottom rails (+B/-B) and 1/4 W (250 mW) resistor overload detection!
+  const hot = evaluateCircuit({
+    wires: [
+      { id: 'b1', from: ['tb', '5V0'], to: ['bb', '+B20'] },
+      { id: 'b2', from: ['tb', 'GND'], to: ['bb', '-B20'] },
+    ],
+    resistors: [{ id: 'hot_r', between: [['bb', '+B15'], ['bb', '-B15']], ohms: 10 }],
+    mode: 'sandbox',
+  });
+  const hotState = hot.resistorStates.get('hot_r');
+  assert.equal(hotState.overloaded, true, '10 ohm across 5 V dissipates 2500 mW (> 250 mW 1/4W limit)!');
+  assert.ok(hotState.powerMw >= 2499);
+});

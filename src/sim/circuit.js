@@ -288,7 +288,9 @@ export function evaluateCircuit(config) {
       const subB = comp.map((r) => I[r]);
       const sol = solveLinear(subA, subB);
       if (sol) {
-        comp.forEach((idx, k) => voltages.set(unknownNets[idx], sol[k]));
+        for (let k = 0; k < comp.length; k++) {
+          voltages.set(unknownNets[comp[k]], sol[k]);
+        }
       }
     }
   }
@@ -324,28 +326,32 @@ export function evaluateCircuit(config) {
     const netA = uf.find(canonicalTerminal(led.anode[0], led.anode[1]));
     const netC = uf.find(canonicalTerminal(led.cathode[0], led.cathode[1]));
 
-    // Find series resistance between LED and supply/GND if one side is floating through a resistor
+    // Simple path check for 1-resistor series LED (e.g., 3V3 -> R -> anode, cathode -> GND)
     let seriesOhms = 0;
     let effectiveVa = va;
     let effectiveVc = vc;
-
-    // Simple path check for 1-resistor series LED (e.g., 3V3 -> R -> anode, cathode -> GND)
+    let anodeHasSeriesR = false;
+    let cathodeHasSeriesR = false;
     for (const r of resistors) {
       const ra = uf.find(canonicalTerminal(r.between[0][0], r.between[0][1]));
       const rb = uf.find(canonicalTerminal(r.between[1][0], r.between[1][1]));
-      if (ra === netA && voltages.has(rb)) {
+      if (ra === netA && voltages.has(rb) && !fixedVoltage.has(netA)) {
         effectiveVa = voltages.get(rb);
         seriesOhms += r.ohms;
-      } else if (rb === netA && voltages.has(ra)) {
+        anodeHasSeriesR = true;
+      } else if (rb === netA && voltages.has(ra) && !fixedVoltage.has(netA)) {
         effectiveVa = voltages.get(ra);
         seriesOhms += r.ohms;
+        anodeHasSeriesR = true;
       }
-      if (ra === netC && voltages.has(rb)) {
+      if (ra === netC && voltages.has(rb) && !fixedVoltage.has(netC)) {
         effectiveVc = voltages.get(rb);
         seriesOhms += r.ohms;
-      } else if (rb === netC && voltages.has(ra)) {
+        cathodeHasSeriesR = true;
+      } else if (rb === netC && voltages.has(ra) && !fixedVoltage.has(netC)) {
         effectiveVc = voltages.get(ra);
         seriesOhms += r.ohms;
+        cathodeHasSeriesR = true;
       }
     }
 
@@ -374,6 +380,13 @@ export function evaluateCircuit(config) {
           });
         } else {
           currentMa = ((dv - vf) / seriesOhms) * 1000;
+          // Apply physical diode junction voltage drop (Vf) to the non-driven LED terminal so
+          // both the Multimeter and Ohm's Law resistor power solver see true physical voltages!
+          if (anodeHasSeriesR && !cathodeHasSeriesR) {
+            voltages.set(netA, effectiveVc + vf);
+          } else if (cathodeHasSeriesR && !anodeHasSeriesR) {
+            voltages.set(netC, effectiveVa - vf);
+          }
           if (currentMa > 25) {
             status = 'overcurrent';
             faults.push({
@@ -414,6 +427,76 @@ export function evaluateCircuit(config) {
   const act0Ready =
     faults.length === 0 && ledStates.length > 0 && ledStates.every((s) => s.lit);
 
+  // Compute real Ohm's Law branch currents (mA) and power dissipation (mW = V^2 / R) for every resistor!
+  const resistorStates = new Map();
+  for (const r of resistors) {
+    const va = voltageOf(r.between[0][0], r.between[0][1]);
+    const vb = voltageOf(r.between[1][0], r.between[1][1]);
+    let deltaV = 0;
+    let currentMa = 0;
+    let powerMw = 0;
+    if (va !== null && vb !== null && r.ohms > 0) {
+      deltaV = va - vb;
+      currentMa = (Math.abs(deltaV) / r.ohms) * 1000;
+      powerMw = (deltaV * deltaV) / r.ohms * 1000;
+    } else if (leds.length > 0 && r.ohms > 0) {
+      // Series LED path current (when resistor feeds LED anode/cathode)
+      const ra = uf.find(canonicalTerminal(r.between[0][0], r.between[0][1]));
+      const rb = uf.find(canonicalTerminal(r.between[1][0], r.between[1][1]));
+      for (let li = 0; li < leds.length; li++) {
+        const l = leds[li];
+        const lState = ledStates[li];
+        const la = uf.find(canonicalTerminal(l.anode[0], l.anode[1]));
+        const lc = uf.find(canonicalTerminal(l.cathode[0], l.cathode[1]));
+        if (lState && lState.currentMa > 0 && (ra === la || rb === la || ra === lc || rb === lc)) {
+          currentMa = lState.currentMa;
+          deltaV = (currentMa / 1000) * r.ohms;
+          powerMw = (currentMa / 1000) ** 2 * r.ohms * 1000;
+        }
+      }
+    }
+    resistorStates.set(r.id, {
+      id: r.id,
+      ohms: r.ohms,
+      va,
+      vb,
+      deltaV: Number(deltaV.toFixed(3)),
+      currentMa: Number(currentMa.toFixed(2)),
+      powerMw: Number(powerMw.toFixed(2)),
+      overloaded: powerMw > 250, // standard 1/4 W (250 mW) metal-film rating!
+    });
+  }
+
+  // Group electrical terminals by solved net for rich MIT/Stanford live hover bus inspection
+  const netMembers = new Map();
+  const addMember = (compId, pinName, label) => {
+    const net = uf.find(canonicalTerminal(compId, pinName));
+    if (!netMembers.has(net)) netMembers.set(net, new Set());
+    netMembers.get(net).add(label);
+  };
+  for (const w of wires) {
+    if (!w.from || !w.to) continue;
+    addMember(w.from[0], w.from[1], `${w.from[0].toUpperCase()}:${w.from[1]}`);
+    addMember(w.to[0], w.to[1], `${w.to[0].toUpperCase()}:${w.to[1]}`);
+  }
+  for (const r of resistors) {
+    addMember(r.between[0][0], r.between[0][1], `${r.label || `${r.ohms}Ω`}`);
+    addMember(r.between[1][0], r.between[1][1], `${r.label || `${r.ohms}Ω`}`);
+  }
+  const inspectNet = (compId, pinName) => {
+    const canon = canonicalTerminal(compId, pinName);
+    const net = uf.find(canon);
+    const v = voltages.has(net) ? voltages.get(net) : null;
+    const src = fixedVoltage.get(net);
+    return {
+      canon,
+      net,
+      volts: v !== null ? Number(v.toFixed(2)) : null,
+      sourceName: src ? src.name : null,
+      members: [...(netMembers.get(net) || [])].slice(0, 6),
+    };
+  };
+
   // Multimeter probe helper
   const probe = (termA, termB) => {
     const va = voltageOf(termA[0], termA[1]);
@@ -447,6 +530,8 @@ export function evaluateCircuit(config) {
       leds: ledStates,
       ready: act0Ready,
     },
+    resistorStates,
+    inspectNet,
     voltageOf,
     sameNet,
     probe,

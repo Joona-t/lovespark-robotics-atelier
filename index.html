@@ -17,20 +17,20 @@
 
   <div class="atelier-shell">
     <!-- Row 1: Single Non-Overlapping Top Bar -->
-    <header class="top-bar" role="banner">
+    <header class="top-bar">
       <div class="brand-pill" title="LoveSpark Robotics Atelier — MIT Open Source">
         <span class="brand-dot" aria-hidden="true"></span>
         <span>LoveSpark Atelier</span>
         <span id="stamp-pill" class="badge ok" title="Atelier Craft Stamps Earned">0/9 Acts</span>
       </div>
 
-      <nav class="mode-nav" role="tablist" aria-label="Workshop modes">
-        <button class="mode-btn" role="tab" data-mode="workbench" aria-selected="true">Workbench</button>
-        <button class="mode-btn" role="tab" data-mode="boards" aria-selected="false">Boards (9)</button>
-        <button class="mode-btn" role="tab" data-mode="robots" aria-selected="false">Robots (11)</button>
-        <button class="mode-btn" role="tab" data-mode="campaign" aria-selected="false">8-Act Path</button>
-        <button class="mode-btn" role="tab" data-mode="grimoire" aria-selected="false">Grimoire</button>
-      </nav>
+      <div class="mode-nav" role="tablist" aria-label="Workshop modes">
+        <button class="mode-btn" type="button" role="tab" data-mode="workbench" aria-selected="true">Workbench</button>
+        <button class="mode-btn" type="button" role="tab" data-mode="boards" aria-selected="false">Boards (9)</button>
+        <button class="mode-btn" type="button" role="tab" data-mode="robots" aria-selected="false">Robots (11)</button>
+        <button class="mode-btn" type="button" role="tab" data-mode="campaign" aria-selected="false">8-Act Path</button>
+        <button class="mode-btn" type="button" role="tab" data-mode="grimoire" aria-selected="false">Grimoire</button>
+      </div>
 
       <div class="controls-cluster">
         <label class="sr-only" for="theme-select">Change Theme</label>
@@ -71,8 +71,8 @@
 
     <!-- Row 3: Bottom Floating Camera + Context Dock -->
     <footer class="bottom-dock">
-      <div id="context-dock" class="dock-row" aria-label="Context switcher"></div>
-      <div id="view-dock" class="dock-row" aria-label="Camera views">
+      <div id="context-dock" class="dock-row" role="toolbar" aria-label="Context switcher"></div>
+      <div id="view-dock" class="dock-row" role="toolbar" aria-label="Camera views">
         <button class="dock-chip active" data-cam="hero" type="button">3/4 Atelier</button>
         <button class="dock-chip" data-cam="top" type="button">Top Mat</button>
         <button class="dock-chip" data-cam="front" type="button">Front Beam</button>

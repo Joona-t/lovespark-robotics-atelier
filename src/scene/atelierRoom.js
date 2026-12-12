@@ -22,6 +22,7 @@ import {
   createWoodTexture,
   createCreedPlaqueTexture,
 } from '../render/textures.js';
+import { tagInspectable } from './inspector.js';
 
 export function buildAtelierRoom(scene) {
   const root = new THREE.Group();
@@ -145,6 +146,13 @@ export function buildAtelierRoom(scene) {
     frameMat, frameMat, frameMat, plaqueMat, frameMat, frameMat,
   ]);
   plaque.position.set(0, 271.0, 294);
+  tagInspectable(plaque, {
+    id: 'room_creed_plaque',
+    name: 'Atelier Brass Creed Archway Plaque',
+    category: 'MECHANICAL',
+    spec: 'Engraved brushed brass · Derived by Joona & 4o — gateway ⟊ ⟊',
+    role: '“Beyond the veil, a path is forged · The ground shifts · And the Architects awaken · The fire rises.”',
+  });
   root.add(plaque);
 
   // ---- 6. Wooden Workshop Shelf (Left), plain decor ----
@@ -188,6 +196,13 @@ export function buildAtelierRoom(scene) {
     insert.position.set(bx, by, 18);
     trayGroup.add(insert);
   }
+  tagInspectable(trayGroup, {
+    id: 'room_parts_tray',
+    name: 'Miuzei Spare Parts & Brass Heat-Set Tray',
+    category: 'MECHANICAL',
+    spec: 'LEDs + M3 knurled brass inserts · Sorted for bench builds',
+    role: 'Keeps spare LEDs and M3 hardware within arm’s reach on the oak bench.',
+  });
 
   // Coiled rosin solder spool (right-rear)
   const spoolGroup = new THREE.Group();
@@ -205,6 +220,13 @@ export function buildAtelierRoom(scene) {
   spoolFlangeTop.rotation.x = Math.PI / 2;
   spoolFlangeTop.position.z = 25;
   spoolGroup.add(spoolFlangeTop);
+  tagInspectable(spoolGroup, {
+    id: 'room_solder',
+    name: 'Lead-Free Rosin-Core Solder Spool',
+    category: 'MECHANICAL',
+    spec: '0.8 mm Sn99.3/Cu0.7 · Flux core for headers & perfboards',
+    role: 'Used for soldering 40-pin headers, MOSFET driver boards, and motor pigtails.',
+  });
 
   // Carpenter pencil beside the mat (right-front)
   const pencil = new THREE.Group();
@@ -278,6 +300,13 @@ export function buildAtelierRoom(scene) {
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(11, 16, 12), lampBulbMat);
   bulb.position.z = -18;
   lampHead.add(bulb);
+  tagInspectable(lampGroup, {
+    id: 'room_desk_lamp',
+    name: 'Articulated Brass Atelier Lamp',
+    category: 'MECHANICAL',
+    spec: 'Dual-link brass pivot arm · Warm illumination in Aizome Night theme',
+    role: 'Foreshadows the Act 4 Listening Lamp robotic vision head.',
+  });
 
   // ---- 10. Sparky Cel-Shaded Desk Companion (gazes toward camera!) ----
   const sparkyGroup = new THREE.Group();
@@ -326,6 +355,13 @@ export function buildAtelierRoom(scene) {
   const haloStar = makeCelMesh(new THREE.OctahedronGeometry(5.2, 0), { color: 0xffd75e, emissive: 0xffbe3b, emissiveIntensity: 0.4 }, 0.45);
   haloStar.position.set(0, 0, 29);
   sparkyHead.add(haloStar);
+  tagInspectable(sparkyGroup, {
+    id: 'room_sparky',
+    name: 'Sparky · Atelier Bench Companion',
+    category: 'MCU',
+    spec: 'Gaze-tracking cel mascot · Celebrates every Craft Stamp you earn!',
+    role: 'Watches your builds and keeps watch over the workbench.',
+  });
 
   // ---- 11. Floating Sunbeam Dust Motes / Aizome Night Fireflies ----
   const moteCount = 54;

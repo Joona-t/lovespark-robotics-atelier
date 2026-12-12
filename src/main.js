@@ -1,13 +1,14 @@
 /**
- * LoveSpark Robotics Atelier v1.0.0 — Ship-Ready Main Controller & 3D Loop.
+ * LoveSpark Robotics Atelier v2.0.0 — MIT × Stanford SOTA 3D Hardware & Robotics Simulator.
  *
  * Connects:
- * - Sunlit Studio Ghibli x Bandai Namco 3D Atelier (atelierRoom.js)
+ * - Sunlit Studio Ghibli × Bandai Namco 3D Atelier (atelierRoom.js) — zero hands/arms
+ * - Photo-Accurate Electronic Components (hardwareKit.js, textures.js, boards.js)
+ * - Universal 3D Mouse-Over Hover Inspector + Live Internal Breadboard Copper Strip Highlight
+ * - Real Nodal Circuit Solver (Ohm's Law mA/mW, live current pulses, 2-click wiring, Red/COM Multimeter)
  * - ALL 9 Playable Acts (Act 0 First LED -> Act 8 Two Robots Playing Catch!)
  * - 9 Interactive 3D Circuit Boards with Anti-Overlap 3D Labels, Find-the-Part & Assemble-It
  * - All 11 Real Imported Robot Lab CAD Twins with Exploded View Slider
- * - Live Multimeter, Live Oscilloscopes (PID + MOSFET Flyback + Vision Reticle), LCD Wire Maps
- * - Atelier Craft Stamp Book (localStorage + SparkyBridge JSON Export) & Keyboard Accessibility
  */
 import * as THREE from '../public/vendor/three.bundle.js';
 import { OrbitControls } from '../public/vendor/three.bundle.js';
@@ -37,7 +38,13 @@ import {
   buildAct8Twin,
 } from './scene/actTwins.js';
 import {
+  findInspectable,
+  formatInspectCardHtml,
+  createHoverHighlighter,
+} from './scene/inspector.js';
+import {
   evaluateCircuit,
+  canonicalTerminal,
   BALLBEAM_WIRING_STEPS,
   ACT0_LED_STEPS,
 } from './sim/circuit.js';
@@ -70,13 +77,13 @@ import { AtelierAudio } from './audio/atelierAudio.js';
 
 // ---- Camera Choreography Presets (Z-up mm) ----
 const CAMERA_PRESETS = {
-  hero:   { pos: [26, -395, 198], target: [8, 45, 62] },
-  top:    { pos: [12, -32, 315],  target: [12, -16, 8] },
-  front:  { pos: [16, -265, 102], target: [12, 32, 62] },
-  board:  { pos: [0, -210, 170],  target: [0, 8, 22] },
-  bottom: { pos: [0, -180, -120], target: [0, 0, 8] },
+  hero:   { pos: [-46, -455, 228], target: [-54, 10, 40] },
+  top:    { pos: [-26, -54, 285],  target: [-26, -54, 8] },
+  front:  { pos: [16, -265, 102],  target: [12, 32, 62] },
+  board:  { pos: [0, -210, 170],   target: [0, 8, 22] },
+  bottom: { pos: [0, -180, -120],  target: [0, 0, 8] },
   robot:  { pos: [145, -245, 165], target: [0, 15, 56] },
-  arena:  { pos: [0, -345, 175],  target: [0, 26, 72] },
+  arena:  { pos: [-34, -385, 190], target: [-34, 22, 68] },
 };
 
 // ---- Local Persistent State (zero telemetry, localStorage only) ----
@@ -115,6 +122,7 @@ const state = {
 
   // Act 0 state
   placedAct0Steps: new Set(['act0_r']),
+  customAct0Wires: [],
   act0ReversedLed: false,
   act0OmitResistor: false,
 
@@ -145,10 +153,16 @@ const state = {
 
   // Act 3 state (Ball & Beam P01)
   placedAct3Steps: new Set(BALLBEAM_WIRING_STEPS.slice(0, 6).map((s) => s.id)),
+  customAct3Wires: [],
+  pendingWireFrom: null,
   act3BypassDivider: false,
   act3ConflictPin: false,
   probeMode: false,
-  lastProbeReading: 'Click Multimeter + any 3D pin',
+  probeRed: null,
+  probeRedLabel: '',
+  probeBlack: ['tb', 'GND'],
+  probeBlackLabel: 'TB:GND',
+  lastProbeReading: 'Hover 3D parts · Click 2 pins to wire',
   sensorFacing: 'inward',
   beamVariant: 'v3_post',
   wallSlideMm: 0,
@@ -312,18 +326,95 @@ function recomputeWorkbench() {
       if (s.type === 'resistor' && !state.act0OmitResistor) resistors.push(s.resistor);
     }
     if (state.act0OmitResistor) {
-      wires.push({ id: 'bypass_r', from: ['bb', 'e20'], to: ['bb', 'e24'], color: '#d64545' });
+      wires.push({ id: 'bypass_r', from: ['bb', 'e20'], to: ['bb', 'e24'], color: '#d64545', label: '0 Ω bypass (fault!)' });
     }
+    for (const cw of state.customAct0Wires) wires.push(cw);
     const led = state.act0ReversedLed
       ? { id: 'led1', label: 'Sakura LED', anode: ['bb', 'c26'], cathode: ['bb', 'c24'], vf: 2.0 }
       : { id: 'led1', label: 'Sakura LED', anode: ['bb', 'c24'], cathode: ['bb', 'c26'], vf: 2.0 };
 
     currentCircuitRes = evaluateCircuit({ wires, resistors, leds: [led], mode: 'act0_led' });
     currentSelfChecks = null;
-    workbenchHw.rebuildWiresAndResistors(wires, resistors);
+    workbenchHw.rebuildWiresAndResistors(wires, resistors, currentCircuitRes);
     const ledState = currentCircuitRes.act0.leds[0];
-    workbenchHw.setAct0LedState(Boolean(ledState?.lit), !currentCircuitRes.ok);
+    workbenchHw.setAct0LedState(Boolean(ledState?.lit), !currentCircuitRes.ok, performance.now() / 1000);
     if (currentCircuitRes.act0.ready) earnActStamp('act0');
+  } else if (act === 'act1') {
+    // Populate REAL Act 1 RGB PWM + 10 kΩ Pull-Up + PIR breadboard wiring!
+    const wires = [
+      { id: 'a1_3v3', from: ['tb', '3V3'], to: ['bb', '+T40'], color: '#e59a28', label: 'Pi 3.3 V → + rail' },
+      { id: 'a1_gnd', from: ['tb', 'GND'], to: ['bb', '-T40'], color: '#2f6fd6', label: 'Pi GND → − rail' },
+      { id: 'a1_r_sig', from: ['tb', 'GPIO18'], to: ['bb', 'a20'], color: '#d64545', label: 'PWM Red (GPIO18)' },
+      { id: 'a1_g_sig', from: ['tb', 'GPIO13'], to: ['bb', 'a26'], color: '#2c9c69', label: 'PWM Green (GPIO13)' },
+      { id: 'a1_b_sig', from: ['tb', 'GPIO19'], to: ['bb', 'a32'], color: '#2f6fd6', label: 'PWM Blue (GPIO19)' },
+      { id: 'a1_btn', from: ['tb', 'GPIO27'], to: ['bb', 'f12'], color: '#f48ab8', label: 'Button Input (GPIO27)' },
+      { id: 'a1_pir', from: ['tb', 'GPIO17'], to: ['bb', 'f8'], color: '#9b59b6', label: 'PIR Trigger (GPIO17)' },
+      { id: 'a1_cat', from: ['bb', 'a24'], to: ['bb', '-T24'], color: '#22242a', label: 'RGB Common Cathode → −' },
+    ];
+    const resistors = [
+      { id: 'a1_rg', between: [['bb', 'e26'], ['bb', 'e30']], ohms: 220, label: '220 Ω (G)' },
+      { id: 'a1_rb', between: [['bb', 'e32'], ['bb', 'e36']], ohms: 220, label: '220 Ω (B)' },
+    ];
+    if (state.act1.resistorR > 0) {
+      resistors.unshift({ id: 'a1_rr', between: [['bb', 'e20'], ['bb', 'e24']], ohms: state.act1.resistorR, label: `${state.act1.resistorR} Ω (R)` });
+    } else {
+      wires.push({ id: 'a1_r_short', from: ['bb', 'e20'], to: ['bb', 'e24'], color: '#ff3b30', label: '0 Ω Red Short (FAULT!)' });
+    }
+    if (state.act1.hasPullup) {
+      resistors.push({ id: 'a1_rpull', between: [['bb', 'j12'], ['bb', '+T12']], ohms: 10000, label: '10 kΩ Pull-Up' });
+    }
+    currentCircuitRes = evaluateCircuit({ wires, resistors, mode: 'sandbox' });
+    currentSelfChecks = null;
+    workbenchHw.rebuildWiresAndResistors(wires, resistors, currentCircuitRes);
+  } else if (act === 'act2') {
+    // Populate REAL Roommate 16x2 LCD + PIR + DHT11 breadboard wiring matching placedSteps!
+    const has = (id) => state.act2.placedSteps.has(id);
+    const wires = [];
+    const resistors = [];
+    if (has('rm_pwr')) {
+      wires.push(
+        { id: 'rm_5v', from: ['tb', '5V0'], to: ['bb', '+T40'], color: '#d64545', label: 'Pi 5V0 → + rail (VDD)' },
+        { id: 'rm_gnd', from: ['tb', 'GND'], to: ['bb', '-T40'], color: '#2f6fd6', label: 'Pi GND → − rail (VSS/RW/K)' }
+      );
+    }
+    if (has('rm_bl')) {
+      if (!state.act2.omitBacklightResistor) {
+        resistors.push({ id: 'rm_rbl', between: [['bb', 'j18'], ['bb', '+T18']], ohms: 220, label: '220 Ω LCD Backlight' });
+      } else {
+        wires.push({ id: 'rm_bl_short', from: ['bb', 'j18'], to: ['bb', '+T18'], color: '#ff3b30', label: 'Backlight Direct 5V (NO 220 Ω!)' });
+      }
+    }
+    if (has('rm_pot')) {
+      wires.push(
+        { id: 'rm_pot_v', from: ['bb', '+T12'], to: ['bb', 'j12'], color: '#d64545', label: 'Pot 5 V End' },
+        { id: 'rm_pot_g', from: ['bb', '-T14'], to: ['bb', 'j14'], color: '#2f6fd6', label: 'Pot GND End' },
+        { id: 'rm_pot_w', from: ['bb', 'f13'], to: ['bb', 'c13'], color: '#c47a1f', label: 'V0 Contrast Wiper → LCD Pin 3' }
+      );
+    }
+    if (has('rm_ctrl')) {
+      wires.push(
+        { id: 'rm_rs', from: ['tb', 'GPIO25'], to: ['bb', 'f26'], color: '#2c9c69', label: 'LCD RS → GPIO25' },
+        { id: 'rm_en', from: ['tb', 'GPIO24'], to: ['bb', 'f24'], color: '#38b2ac', label: 'LCD E → GPIO24' }
+      );
+    }
+    if (has('rm_data')) {
+      wires.push(
+        { id: 'rm_d4', from: ['tb', 'GPIO23'], to: ['bb', 'f22'], color: '#2f6fd6', label: 'LCD D4 → GPIO23' },
+        { id: 'rm_d5', from: ['tb', 'GPIO22'], to: ['bb', 'f20'], color: '#5c7cfa', label: 'LCD D5 → GPIO22' },
+        { id: 'rm_d6', from: ['tb', 'GPIO5'], to: ['bb', 'f16'], color: '#748ffc', label: 'LCD D6 → GPIO5' },
+        { id: 'rm_d7', from: ['tb', 'GPIO6'], to: ['bb', 'f14'], color: '#91a7ff', label: 'LCD D7 → GPIO6' }
+      );
+    }
+    if (has('rm_sens')) {
+      wires.push(
+        { id: 'rm_pir', from: ['tb', 'GPIO17'], to: ['bb', 'a10'], color: '#9b59b6', label: 'PIR → GPIO17' },
+        { id: 'rm_dht', from: ['tb', 'GPIO4'], to: ['bb', 'a12'], color: '#38b2ac', label: 'DHT11 → GPIO4' },
+        { id: 'rm_btn', from: ['tb', 'GPIO27'], to: ['bb', 'a14'], color: '#f48ab8', label: 'Nose Button → GPIO27' }
+      );
+    }
+    currentCircuitRes = evaluateCircuit({ wires, resistors, mode: 'sandbox' });
+    currentSelfChecks = null;
+    workbenchHw.rebuildWiresAndResistors(wires, resistors, currentCircuitRes);
   } else if (act === 'act3') {
     const wires = [];
     const resistors = [];
@@ -338,8 +429,9 @@ function recomputeWorkbench() {
       if (s.type === 'resistor') resistors.push(s.resistor);
     }
     if (state.act3BypassDivider) {
-      wires.push({ id: 'direct_5v_echo', from: ['sonar', 'ECHO'], to: ['tb', 'GPIO26'], color: '#ff3b30' });
+      wires.push({ id: 'direct_5v_echo', from: ['sonar', 'ECHO'], to: ['tb', 'GPIO26'], color: '#ff3b30', label: 'Direct 5 V ECHO → GPIO26 (FAULT!)' });
     }
+    for (const cw of state.customAct3Wires) wires.push(cw);
     currentCircuitRes = evaluateCircuit({ wires, resistors, checkRoommatePins: true, mode: 'ballbeam' });
     currentSelfChecks = runTwinSelfChecks({
       sensorFacing: state.sensorFacing,
@@ -351,12 +443,20 @@ function recomputeWorkbench() {
     ballSim.beamVariant = state.beamVariant;
     ballSim.wallSlideMm = state.wallSlideMm;
     ballSim.powered = Boolean(currentCircuitRes.ballbeam?.ready);
-    workbenchHw.rebuildWiresAndResistors(wires, resistors);
+    workbenchHw.rebuildWiresAndResistors(wires, resistors, currentCircuitRes);
   } else {
-    // Clear breadboard jumper overlay on Acts 1/2 where the hero twin drives the state cleanly
-    workbenchHw.rebuildWiresAndResistors([], []);
+    workbenchHw.rebuildWiresAndResistors([], [], null);
     currentCircuitRes = null;
     currentSelfChecks = null;
+  }
+
+  // Sync physical 3D Red/Black Multimeter probe tips
+  if (state.probeMode && workbenchHw.group.visible && currentCircuitRes) {
+    const pRed = state.probeRed ? workbenchHw.getWorldPos(state.probeRed[0], state.probeRed[1]) : null;
+    const pBlk = state.probeBlack ? workbenchHw.getWorldPos(state.probeBlack[0], state.probeBlack[1]) : null;
+    workbenchHw.setProbeMarkers(pRed, pBlk);
+  } else {
+    workbenchHw.setProbeMarkers(null, null);
   }
 }
 
@@ -395,6 +495,8 @@ function mountSelectedRobot() {
 
 function selectAct(actId) {
   state.activeAct = actId;
+  state.pendingWireFrom = null;
+  workbenchHw?.setPreviewWire(null, null);
   recomputeWorkbench();
   if (actId === 'act4' || actId === 'act5' || actId === 'act6' || actId === 'act7' || actId === 'act8') {
     glideCamera('arena');
@@ -474,7 +576,7 @@ function renderWorkbenchUI(eyebrow, title, body, contextDock) {
   else if (state.activeAct === 'act7') innerHtml = buildAct7Html();
   else innerHtml = buildAct8Html();
 
-  const meterHtml = (state.activeAct === 'act0' || state.activeAct === 'act3')
+  const meterHtml = (state.activeAct === 'act0' || state.activeAct === 'act1' || state.activeAct === 'act2' || state.activeAct === 'act3')
     ? `<div class="meter-bar">
          <button class="ctrl-btn ${state.probeMode ? 'active' : ''}" id="probe-toggle-btn" type="button">
            ${state.probeMode ? 'Probe: ON' : 'Multimeter'}
@@ -1056,8 +1158,12 @@ function renderCampaignUI(eyebrow, title, body, contextDock) {
     state.activeAct = el.dataset.launchAct;
     setMode('workbench');
   };
-  body.querySelectorAll('[data-launch-act]').forEach((b) => b.addEventListener('click', () => bindLaunch(b)));
-  contextDock.querySelectorAll('[data-launch-act]').forEach((b) => b.addEventListener('click', () => bindLaunch(b)));
+  for (const b of body.querySelectorAll('[data-launch-act]')) {
+    b.addEventListener('click', () => bindLaunch(b));
+  }
+  for (const b of contextDock.querySelectorAll('[data-launch-act]')) {
+    b.addEventListener('click', () => bindLaunch(b));
+  }
   body.querySelector('#export-sparky-bridge')?.addEventListener('click', () => {
     const receipt = {
       schema: 'sparky-bridge/robotics-atelier/v1',
@@ -1164,7 +1270,9 @@ function bindWorkbenchEvents() {
   });
   document.getElementById('act0-wire-all')?.addEventListener('click', () => {
     state.act0OmitResistor = false; state.act0ReversedLed = false;
-    ACT0_LED_STEPS.forEach((s) => state.placedAct0Steps.add(s.id));
+    state.customAct0Wires = []; state.pendingWireFrom = null;
+    workbenchHw?.setPreviewWire(null, null);
+    for (const s of ACT0_LED_STEPS) state.placedAct0Steps.add(s.id);
     recomputeWorkbench(); renderUI();
   });
   document.getElementById('act0-toggle-nores')?.addEventListener('click', () => {
@@ -1177,10 +1285,10 @@ function bindWorkbenchEvents() {
   });
 
   // Act 1
-  document.getElementById('a1-btn')?.addEventListener('click', () => { state.act1.buttonPressed = !state.act1.buttonPressed; audio.playClick(760); renderUI(); });
-  document.getElementById('a1-pir')?.addEventListener('click', () => { state.act1.motionDetected = !state.act1.motionDetected; audio.playClick(720); renderUI(); });
-  document.getElementById('a1-res')?.addEventListener('click', () => { state.act1.resistorR = state.act1.resistorR > 0 ? 0 : 220; audio.playFault(); renderUI(); });
-  document.getElementById('a1-pull')?.addEventListener('click', () => { state.act1.hasPullup = !state.act1.hasPullup; audio.playClick(640); renderUI(); });
+  document.getElementById('a1-btn')?.addEventListener('click', () => { state.act1.buttonPressed = !state.act1.buttonPressed; audio.playClick(760); recomputeWorkbench(); renderUI(); });
+  document.getElementById('a1-pir')?.addEventListener('click', () => { state.act1.motionDetected = !state.act1.motionDetected; audio.playClick(720); recomputeWorkbench(); renderUI(); });
+  document.getElementById('a1-res')?.addEventListener('click', () => { state.act1.resistorR = state.act1.resistorR > 0 ? 0 : 220; audio.playFault(); recomputeWorkbench(); renderUI(); });
+  document.getElementById('a1-pull')?.addEventListener('click', () => { state.act1.hasPullup = !state.act1.hasPullup; audio.playClick(640); recomputeWorkbench(); renderUI(); });
   document.getElementById('a1-pwmr')?.addEventListener('input', (e) => { state.act1.pwmR = Number(e.target.value); });
   document.getElementById('a1-pwmb')?.addEventListener('input', (e) => { state.act1.pwmB = Number(e.target.value); });
 
@@ -1189,18 +1297,18 @@ function bindWorkbenchEvents() {
     b.addEventListener('click', () => {
       const id = b.dataset.rmStep;
       if (state.act2.placedSteps.has(id)) state.act2.placedSteps.delete(id); else state.act2.placedSteps.add(id);
-      audio.playClick(740); renderUI();
+      audio.playClick(740); recomputeWorkbench(); renderUI();
     });
   });
   document.getElementById('a2-wire-all')?.addEventListener('click', () => {
     state.act2.omitBacklightResistor = false;
-    ROOMMATE_WIRING_STEPS.forEach((s) => state.act2.placedSteps.add(s.id));
-    audio.playSuccess(); renderUI();
+    for (const s of ROOMMATE_WIRING_STEPS) state.act2.placedSteps.add(s.id);
+    audio.playSuccess(); recomputeWorkbench(); renderUI();
   });
   document.getElementById('a2-no-res')?.addEventListener('click', () => {
     state.act2.omitBacklightResistor = !state.act2.omitBacklightResistor;
     if (state.act2.omitBacklightResistor) audio.playFault();
-    renderUI();
+    recomputeWorkbench(); renderUI();
   });
   document.getElementById('a2-greeting')?.addEventListener('input', (e) => { state.act2.greeting = e.target.value; });
   document.getElementById('a2-pot')?.addEventListener('input', (e) => { state.act2.contrastPct = Number(e.target.value); });
@@ -1234,16 +1342,22 @@ function bindWorkbenchEvents() {
   });
   document.getElementById('act3-wire-all')?.addEventListener('click', () => {
     state.act3BypassDivider = false; state.act3ConflictPin = false;
-    BALLBEAM_WIRING_STEPS.forEach((s) => state.placedAct3Steps.add(s.id));
+    state.customAct3Wires = []; state.pendingWireFrom = null;
+    workbenchHw?.setPreviewWire(null, null);
+    for (const s of BALLBEAM_WIRING_STEPS) state.placedAct3Steps.add(s.id);
     recomputeWorkbench(); audio.playSuccess(); renderUI();
   });
   document.getElementById('act3-clear-wires')?.addEventListener('click', () => {
-    state.placedAct3Steps.clear(); state.act3BypassDivider = false; state.act3ConflictPin = false;
+    state.placedAct3Steps.clear(); state.customAct3Wires = []; state.pendingWireFrom = null;
+    workbenchHw?.setPreviewWire(null, null);
+    state.act3BypassDivider = false; state.act3ConflictPin = false;
     audio.playClick(520); recomputeWorkbench(); renderUI();
   });
   document.getElementById('act3-test-5v')?.addEventListener('click', () => {
     state.act3BypassDivider = !state.act3BypassDivider;
-    if (state.act3BypassDivider) BALLBEAM_WIRING_STEPS.forEach((s) => state.placedAct3Steps.add(s.id));
+    if (state.act3BypassDivider) {
+      for (const s of BALLBEAM_WIRING_STEPS) state.placedAct3Steps.add(s.id);
+    }
     recomputeWorkbench(); if (!currentCircuitRes?.ok) audio.playFault(); renderUI();
   });
   document.getElementById('act3-test-pin')?.addEventListener('click', () => {
@@ -1295,7 +1409,19 @@ function bindWorkbenchEvents() {
     const a = document.createElement('a'); a.href = url; a.download = 'ballbeam-atelier-receipt.json'; a.click();
     URL.revokeObjectURL(url); audio.playClick(820);
   });
-  document.getElementById('probe-toggle-btn')?.addEventListener('click', () => { state.probeMode = !state.probeMode; audio.playClick(840); renderUI(); });
+  document.getElementById('probe-toggle-btn')?.addEventListener('click', () => {
+    state.probeMode = !state.probeMode;
+    state.pendingWireFrom = null;
+    workbenchHw?.setPreviewWire(null, null);
+    if (state.probeMode) {
+      state.lastProbeReading = 'Click pin/hole = Red (+) · Shift+Click = Black (COM)';
+    } else {
+      workbenchHw?.setProbeMarkers(null, null);
+    }
+    audio.playClick(840);
+    recomputeWorkbench();
+    renderUI();
+  });
 
   // Act 4
   document.querySelectorAll('[data-lp-step]').forEach((b) => {
@@ -1306,7 +1432,7 @@ function bindWorkbenchEvents() {
     });
   });
   document.getElementById('a4-wire-all')?.addEventListener('click', () => {
-    LAMP_WIRING_STEPS.forEach((s) => state.act4.placedSteps.add(s.id));
+    for (const s of LAMP_WIRING_STEPS) state.act4.placedSteps.add(s.id);
     audio.playSuccess(); renderUI();
   });
   document.getElementById('a4-orbit-ball')?.addEventListener('click', () => { panTiltSim.autoOrbitTarget = !panTiltSim.autoOrbitTarget; renderUI(); });
@@ -1430,11 +1556,105 @@ function updateBoardCalloutLabels() {
   `).join('');
 }
 
-// ---- 3D Raycasting: Click + Live Cursor Hover Tooltip ----
+// ---- Universal 3D Raycasting: Hover Inspector, Live Bus X-Ray, Click-to-Wire, Red/COM Probes & Act 4 Drag ----
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 const hoverTooltip = document.getElementById('hover-tooltip');
+const hoverHighlighter = createHoverHighlighter();
 let pointerDownPos = { x: 0, y: 0 };
+let hoveredRecord = null;
+let draggingAct4Ball = false;
+const _dragPlane = new THREE.Plane();
+const _dragHit = new THREE.Vector3();
+
+function isObjectVisibleInHierarchy(obj) {
+  let cur = obj;
+  while (cur) {
+    if (!cur.visible) return false;
+    cur = cur.parent;
+  }
+  return true;
+}
+
+function positionTooltip(clientX, clientY) {
+  if (!hoverTooltip) return;
+  const pad = 14;
+  const maxW = 296;
+  const estH = hoverTooltip.offsetHeight || 110;
+  let x = clientX + pad;
+  let y = clientY - estH - 12;
+  if (x + maxW > window.innerWidth - 10) x = Math.max(10, clientX - maxW - pad);
+  if (y < 10) y = Math.min(window.innerHeight - estH - 10, clientY + 18);
+  hoverTooltip.style.left = `${x}px`;
+  hoverTooltip.style.top = `${y}px`;
+}
+
+function showInspectTooltip(html, clientX, clientY) {
+  if (!hoverTooltip) return;
+  hoverTooltip.innerHTML = html;
+  hoverTooltip.hidden = false;
+  positionTooltip(clientX, clientY);
+}
+
+function hideInspectTooltip() {
+  hoveredRecord = null;
+  hoverHighlighter.clear();
+  workbenchHw?.setBreadboardHover(null);
+  if (hoverTooltip) hoverTooltip.hidden = true;
+}
+
+function formatNetLive(compId, pinName) {
+  const info = currentCircuitRes?.inspectNet?.(compId, pinName);
+  if (!info) return 'Circuit idle';
+  const vStr = info.volts !== null ? `${info.volts.toFixed(2)} V` : 'Floating (Hi-Z)';
+  const srcStr = info.sourceName ? ` · ${info.sourceName}` : '';
+  const memStr = info.members.length ? ` · Net: ${info.members.slice(0, 3).join(', ')}` : '';
+  return `${vStr}${srcStr}${memStr}`;
+}
+
+function resolveWorkbenchTerminalAtRay() {
+  if (state.mode !== 'workbench' || !workbenchHw || !workbenchHw.group.visible) return null;
+  const pinHits = raycaster.intersectObjects(workbenchHw.pinMarkers, false).filter((h) => isObjectVisibleInHierarchy(h.object));
+  if (pinHits.length && pinHits[0].object.userData?.compId) {
+    const u = pinHits[0].object.userData;
+    const worldPos = workbenchHw.getWorldPos(u.compId, u.pinName) || pinHits[0].point.clone();
+    return { compId: u.compId, pinName: u.pinName, worldPos, label: u.label || `${u.compId}:${u.pinName}`, pinHit: pinHits[0] };
+  }
+  const bbHits = raycaster.intersectObject(workbenchHw.bbHitPlane, false);
+  if (bbHits.length) {
+    const hole = workbenchHw.resolveBreadboardHole(bbHits[0].point);
+    if (hole) {
+      return { compId: hole.compId, pinName: hole.pinName, worldPos: hole.worldPos, label: hole.label, holeInfo: hole, bbHit: bbHits[0] };
+    }
+  }
+  return null;
+}
+
+function findBestStagePartHit() {
+  const roots = [];
+  if (state.mode === 'boards' && activeBoardObj) roots.push(activeBoardObj.group);
+  else if (state.mode === 'robots' && activeRobotObj) roots.push(activeRobotObj.group);
+  else roots.push(workbenchStage);
+  if (atelierRoom?.root) roots.push(atelierRoom.root);
+
+  const hits = raycaster.intersectObjects(roots, true);
+  let nonBb = null;
+  let anyFound = null;
+  for (const h of hits) {
+    const obj = h.object;
+    if (!obj || obj.userData?.isOutline) continue;
+    if (workbenchHw && (obj === workbenchHw.bbHitPlane || obj.userData?.pinKey)) continue;
+    if (!isObjectVisibleInHierarchy(obj)) continue;
+    const found = findInspectable(obj);
+    if (!found) continue;
+    if (!anyFound) anyFound = { hit: h, found };
+    if (found.meta.id !== 'breadboard_830') {
+      nonBb = { hit: h, found };
+      break;
+    }
+  }
+  return { nonBb, anyFound };
+}
 
 canvas.addEventListener('pointermove', (e) => {
   const rect = canvas.getBoundingClientRect();
@@ -1442,39 +1662,162 @@ canvas.addEventListener('pointermove', (e) => {
   pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
 
-  let tipText = '';
-  if (state.mode === 'boards' && activeBoardObj) {
-    const hits = raycaster.intersectObjects(activeBoardObj.partEntries.map((x) => x.mesh), false);
-    if (hits.length && hits[0].object.userData?.boardPart) {
-      const p = hits[0].object.userData.boardPart;
-      tipText = `${p.name} (${p.kind})`;
+  // Interactive 3D target ball drag in Act 4 (Listening Lamp / Pan-Tilt)!
+  if (draggingAct4Ball && state.mode === 'workbench' && state.activeAct === 'act4' && actTwins.act4) {
+    if (raycaster.ray.intersectPlane(_dragPlane, _dragHit)) {
+      actTwins.act4.root.updateMatrixWorld(true);
+      const local = actTwins.act4.root.worldToLocal(_dragHit.clone());
+      const cx = Math.max(-95, Math.min(95, local.x));
+      const cz = Math.max(35, Math.min(145, local.z));
+      panTiltSim.targetWorld = [cx, 95, cz];
+      showInspectTooltip(
+        formatInspectCardHtml(
+          {
+            name: 'Dragging Vision Target Ball',
+            category: 'SENSOR',
+            spec: 'Release to lock target · Camera Module 3 tracks live',
+          },
+          `X = ${cx.toFixed(0)} mm · Z = ${cz.toFixed(0)} mm · RMS ${panTiltSim.rmsDeg}°`
+        ),
+        e.clientX,
+        e.clientY
+      );
     }
-  } else if (state.mode === 'workbench' && workbenchHw && workbenchHw.group.visible) {
-    const hits = raycaster.intersectObjects(workbenchHw.pinMarkers, false);
-    if (hits.length && hits[0].object.userData?.label) {
-      const u = hits[0].object.userData;
-      const v = currentCircuitRes?.voltageOf?.(u.compId, u.pinName);
-      tipText = v !== null && v !== undefined ? `${u.label} · ${v.toFixed(2)} V` : u.label;
+    canvas.style.cursor = 'grabbing';
+    return;
+  }
+
+  const { nonBb, anyFound } = findBestStagePartHit();
+
+  // Check Workbench Pins & Breadboard 830-Point Tie-Point Bus Strip Highlighting!
+  if (state.mode === 'workbench' && workbenchHw && workbenchHw.group.visible) {
+    const pinHits = raycaster.intersectObjects(workbenchHw.pinMarkers, false).filter((h) => isObjectVisibleInHierarchy(h.object));
+    const pinHit = pinHits[0] || null;
+    const bbHits = raycaster.intersectObject(workbenchHw.bbHitPlane, false);
+    const bbHit = bbHits[0] || null;
+
+    // 1. Named pin marker wins if nothing taller blocks it closely
+    if (pinHit && pinHit.object.userData?.compId && (!nonBb || pinHit.distance <= nonBb.hit.distance + 4.5)) {
+      const u = pinHit.object.userData;
+      const hole = u.compId === 'bb' ? workbenchHw.resolveBreadboardHole(pinHit.point) : null;
+      const v = currentCircuitRes?.voltageOf?.(u.compId, u.pinName) ?? null;
+      workbenchHw.setBreadboardHover(hole, v);
+      hoverHighlighter.clear();
+
+      if (state.pendingWireFrom) {
+        const dst = workbenchHw.getWorldPos(u.compId, u.pinName) || pinHit.point;
+        workbenchHw.setPreviewWire(state.pendingWireFrom.worldPos, dst, 0x38d9a9);
+      }
+
+      const actionHint = state.probeMode
+        ? 'Click = Red (+) probe · Shift+Click = Black (COM) probe'
+        : state.pendingWireFrom
+          ? `Click to finish wire from ${state.pendingWireFrom.label}`
+          : 'Click to start a silicone jumper wire here';
+      const meta = {
+        name: u.label || `${u.compId}:${u.pinName}`,
+        category: 'BUS NODE',
+        spec: hole ? hole.stripLabel : `Terminal ${u.compId.toUpperCase()}:${u.pinName}`,
+        role: actionHint,
+      };
+      hoveredRecord = { kind: 'pin', meta, compId: u.compId, pinName: u.pinName, clientX: e.clientX, clientY: e.clientY };
+      showInspectTooltip(formatInspectCardHtml(meta, formatNetLive(u.compId, u.pinName)), e.clientX, e.clientY);
+      canvas.style.cursor = 'crosshair';
+      return;
+    }
+
+    // 2. Non-breadboard component sitting ABOVE the breadboard (resistor, LED, T-board, wire, Pi 5, HC-SR04, servo...)
+    if (nonBb && (!bbHit || nonBb.hit.distance < bbHit.distance - 0.5)) {
+      workbenchHw.setBreadboardHover(null);
+      if (state.pendingWireFrom && bbHit) {
+        workbenchHw.setPreviewWire(state.pendingWireFrom.worldPos, bbHit.point, 0xffd24c);
+      }
+      hoverHighlighter.highlight(nonBb.found.root);
+      hoveredRecord = { kind: 'part', meta: nonBb.found.meta, clientX: e.clientX, clientY: e.clientY };
+      showInspectTooltip(formatInspectCardHtml(nonBb.found.meta), e.clientX, e.clientY);
+      canvas.style.cursor = state.activeAct === 'act4' && nonBb.found.meta.id === 'act4_target_ball' ? 'grab' : 'pointer';
+      return;
+    }
+
+    // 3. Direct hover on ANY of the 830 MB-102 breadboard sockets -> reveal hidden internal copper bus strip!
+    if (bbHit) {
+      const hole = workbenchHw.resolveBreadboardHole(bbHit.point);
+      if (hole) {
+        const v = currentCircuitRes?.voltageOf?.(hole.compId, hole.pinName) ?? null;
+        workbenchHw.setBreadboardHover(hole, v);
+        hoverHighlighter.clear();
+        if (state.pendingWireFrom) {
+          workbenchHw.setPreviewWire(state.pendingWireFrom.worldPos, hole.worldPos, 0x38d9a9);
+        }
+        const actionHint = state.probeMode
+          ? 'Click = Red (+) probe · Shift+Click = Black (COM)'
+          : state.pendingWireFrom
+            ? `Click to connect jumper from ${state.pendingWireFrom.label}`
+            : 'Internal phosphor-bronze clip highlighted · Click to wire or probe';
+        const meta = {
+          name: hole.label,
+          category: 'BUS NODE',
+          spec: hole.stripLabel,
+          role: actionHint,
+        };
+        hoveredRecord = { kind: 'hole', meta, compId: hole.compId, pinName: hole.pinName, clientX: e.clientX, clientY: e.clientY };
+        showInspectTooltip(formatInspectCardHtml(meta, formatNetLive(hole.compId, hole.pinName)), e.clientX, e.clientY);
+        canvas.style.cursor = 'crosshair';
+        return;
+      }
+      if (state.pendingWireFrom) {
+        workbenchHw.setPreviewWire(state.pendingWireFrom.worldPos, bbHit.point, 0xffd24c);
+      }
     }
   }
 
-  if (tipText && hoverTooltip) {
-    hoverTooltip.textContent = tipText;
-    hoverTooltip.hidden = false;
-    hoverTooltip.style.left = `${Math.min(window.innerWidth - 220, e.clientX + 14)}px`;
-    hoverTooltip.style.top = `${Math.max(12, e.clientY - 32)}px`;
-    canvas.style.cursor = 'pointer';
-  } else if (hoverTooltip) {
-    hoverTooltip.hidden = true;
+  // 4. Any inspectable 3D part across Boards (9), Robots (11), Acts 1–8, or Atelier Room!
+  const target = nonBb || anyFound;
+  workbenchHw?.setBreadboardHover(null);
+  if (target) {
+    hoverHighlighter.highlight(target.found.root);
+    hoveredRecord = { kind: 'part', meta: target.found.meta, clientX: e.clientX, clientY: e.clientY };
+    showInspectTooltip(formatInspectCardHtml(target.found.meta), e.clientX, e.clientY);
+    canvas.style.cursor = state.activeAct === 'act4' && target.found.meta.id === 'act4_target_ball' ? 'grab' : 'pointer';
+  } else {
+    hideInspectTooltip();
     canvas.style.cursor = 'grab';
   }
 });
 
+canvas.addEventListener('pointerleave', () => {
+  hideInspectTooltip();
+});
+
 canvas.addEventListener('pointerdown', (e) => {
   pointerDownPos = { x: e.clientX, y: e.clientY };
+  if (state.mode === 'workbench' && state.activeAct === 'act4' && actTwins.act4?.targetBall) {
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObject(actTwins.act4.targetBall, true);
+    if (hits.length) {
+      draggingAct4Ball = true;
+      panTiltSim.autoOrbitTarget = false;
+      controls.enabled = false;
+      const worldPos = new THREE.Vector3();
+      actTwins.act4.targetBall.getWorldPosition(worldPos);
+      _dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), worldPos);
+      canvas.style.cursor = 'grabbing';
+      audio.playClick(760);
+    }
+  }
 });
 
 canvas.addEventListener('pointerup', (e) => {
+  if (draggingAct4Ball) {
+    draggingAct4Ball = false;
+    controls.enabled = true;
+    canvas.style.cursor = 'grab';
+    renderUI();
+    return;
+  }
   if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 6) return;
   const rect = canvas.getBoundingClientRect();
   pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -1490,38 +1833,99 @@ canvas.addEventListener('pointerup', (e) => {
   }
 
   if (state.mode === 'workbench' && workbenchHw && workbenchHw.group.visible) {
-    const hits = raycaster.intersectObjects(workbenchHw.pinMarkers, false);
-    if (hits.length) {
-      const u = hits[0].object.userData;
-
-      if (state.probeMode && currentCircuitRes) {
-        const res = currentCircuitRes.probe([u.compId, u.pinName], ['tb', 'GND']);
-        state.lastProbeReading =
-          res.volts !== null
-            ? `${u.label}: ${res.volts.toFixed(2)} V${res.continuity ? ' (GND BEEP)' : ''}`
-            : `${u.label}: FLOATING (NC)`;
-        audio.playProbeBeep();
+    const term = resolveWorkbenchTerminalAtRay();
+    if (!term) {
+      if (state.pendingWireFrom) {
+        state.pendingWireFrom = null;
+        workbenchHw.setPreviewWire(null, null);
+        state.lastProbeReading = 'Wire cancelled · Click any pin or breadboard hole to wire';
         renderUI();
-      } else {
-        const steps = state.activeAct === 'act0' ? ACT0_LED_STEPS : BALLBEAM_WIRING_STEPS;
-        const set = state.activeAct === 'act0' ? state.placedAct0Steps : state.placedAct3Steps;
-        const match = steps.find(
-          (s) =>
-            !set.has(s.id) &&
-            ((s.wire && ((s.wire.from[0] === u.compId && s.wire.from[1] === u.pinName) || (s.wire.to[0] === u.compId && s.wire.to[1] === u.pinName))) ||
-              (s.resistor && s.resistor.between.some(([c, p]) => c === u.compId && p === u.pinName)))
-        );
-        if (match) {
-          set.add(match.id);
-          audio.playClick(820);
-          recomputeWorkbench();
-          renderUI();
-        } else {
-          state.lastProbeReading = `Pin: ${u.label}`;
-          audio.playClick(640);
-          renderUI();
-        }
       }
+      return;
+    }
+
+    // Differential Two-Lead Multimeter Mode (Red + & Shift+Click Black COM)
+    if (state.probeMode && currentCircuitRes) {
+      if (e.shiftKey) {
+        state.probeBlack = [term.compId, term.pinName];
+        state.probeBlackLabel = term.label;
+      } else {
+        state.probeRed = [term.compId, term.pinName];
+        state.probeRedLabel = term.label;
+      }
+      const redTerm = state.probeRed || [term.compId, term.pinName];
+      const blkTerm = state.probeBlack || ['tb', 'GND'];
+      const res = currentCircuitRes.probe(redTerm, blkTerm);
+      const redShort = state.probeRedLabel || `${redTerm[0]}:${redTerm[1]}`;
+      const blkShort = state.probeBlackLabel || `${blkTerm[0]}:${blkTerm[1]}`;
+      state.lastProbeReading =
+        res.volts !== null
+          ? `ΔV(${redShort} − ${blkShort}) = ${res.volts >= 0 ? '+' : ''}${res.volts.toFixed(2)} V${res.continuity ? ' · BEEP (0 Ω)' : ''}`
+          : `${redShort}: FLOATING (Hi-Z)`;
+      const pRed = workbenchHw.getWorldPos(redTerm[0], redTerm[1]);
+      const pBlk = workbenchHw.getWorldPos(blkTerm[0], blkTerm[1]);
+      workbenchHw.setProbeMarkers(pRed, pBlk);
+      audio.playProbeBeep();
+      renderUI();
+      return;
+    }
+
+    // Interactive 2-Click Silicone Jumper Wiring on Act 0 & Act 3!
+    if (state.activeAct === 'act0' || state.activeAct === 'act3') {
+      if (!state.pendingWireFrom) {
+        state.pendingWireFrom = term;
+        state.lastProbeReading = `Wiring from ${term.label} → click target pin/hole (Esc to cancel)`;
+        audio.playClick(760);
+        const readout = document.getElementById('meter-readout');
+        if (readout) readout.textContent = state.lastProbeReading;
+        return;
+      }
+      const from = state.pendingWireFrom;
+      state.pendingWireFrom = null;
+      workbenchHw.setPreviewWire(null, null);
+
+      if (from.compId === term.compId && from.pinName === term.pinName) {
+        state.lastProbeReading = 'Wire cancelled';
+        renderUI();
+        return;
+      }
+
+      const cA = canonicalTerminal(from.compId, from.pinName);
+      const cB = canonicalTerminal(term.compId, term.pinName);
+      const steps = state.activeAct === 'act0' ? ACT0_LED_STEPS : BALLBEAM_WIRING_STEPS;
+      const set = state.activeAct === 'act0' ? state.placedAct0Steps : state.placedAct3Steps;
+      const match = steps.find((s) => {
+        if (set.has(s.id)) return false;
+        const ends = s.wire ? [s.wire.from, s.wire.to] : s.resistor ? s.resistor.between : null;
+        if (!ends) return false;
+        const sA = canonicalTerminal(ends[0][0], ends[0][1]);
+        const sB = canonicalTerminal(ends[1][0], ends[1][1]);
+        return (cA === sA && cB === sB) || (cA === sB && cB === sA);
+      });
+
+      if (match) {
+        set.add(match.id);
+        state.lastProbeReading = `✓ Completed: ${match.label}`;
+        audio.playClick(880);
+      } else {
+        const list = state.activeAct === 'act0' ? state.customAct0Wires : state.customAct3Wires;
+        list.push({
+          id: `custom_${Date.now()}_${list.length}`,
+          from: [from.compId, from.pinName],
+          to: [term.compId, term.pinName],
+          color: '#38b2ac',
+          label: `${from.pinName} → ${term.pinName}`,
+        });
+        state.lastProbeReading = `Wired ${from.pinName} → ${term.pinName}`;
+        audio.playClick(820);
+      }
+      recomputeWorkbench();
+      if (!currentCircuitRes?.ok) audio.playFault();
+      renderUI();
+    } else {
+      state.lastProbeReading = `${term.label}: ${formatNetLive(term.compId, term.pinName)}`;
+      audio.playClick(680);
+      renderUI();
     }
   }
 });
@@ -1578,14 +1982,29 @@ bpModal?.addEventListener('click', (e) => { if (e.target === bpModal) bpModal.cl
 
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
-  if (e.key === 'Escape') bpModal?.classList.remove('open');
+  if (e.key === 'Escape') {
+    bpModal?.classList.remove('open');
+    if (state.pendingWireFrom) {
+      state.pendingWireFrom = null;
+      workbenchHw?.setPreviewWire(null, null);
+      state.lastProbeReading = 'Wire cancelled';
+      renderUI();
+    }
+  }
   else if (e.key === '1') setMode('workbench');
   else if (e.key === '2') setMode('boards');
   else if (e.key === '3') setMode('robots');
   else if (e.key === '4') setMode('campaign');
   else if (e.key === '5') setMode('grimoire');
   else if (e.key.toLowerCase() === 'b') openBlueprintModal();
-  else if (e.key.toLowerCase() === 'm' && state.mode === 'workbench') { state.probeMode = !state.probeMode; renderUI(); }
+  else if (e.key.toLowerCase() === 'm' && state.mode === 'workbench') {
+    state.probeMode = !state.probeMode;
+    state.pendingWireFrom = null;
+    workbenchHw?.setPreviewWire(null, null);
+    if (!state.probeMode) workbenchHw?.setProbeMarkers(null, null);
+    recomputeWorkbench();
+    renderUI();
+  }
   else if (e.key === ' ' && state.mode === 'workbench') {
     if (state.activeAct === 'act8') { e.preventDefault(); catchSim.toss('high'); audio.playClick(820); }
     else if (state.activeAct === 'act5') { e.preventDefault(); balancerSim.shove(1.5); audio.playClick(480); }
@@ -1622,10 +2041,10 @@ async function boot() {
   atelierRoom = buildAtelierRoom(scene);
   applyTheme(state.theme);
 
-  workbenchHw = buildWorkbenchHardware();
+  workbenchHw = buildWorkbenchHardware(() => currentCircuitRes);
   workbenchStage.add(workbenchHw.group);
 
-  ballBeamTwin = buildBallBeamTwin(state.twinData, workbenchHw.registerPin);
+  ballBeamTwin = buildBallBeamTwin(state.twinData, workbenchHw.registerPin, () => ballSim);
   workbenchStage.add(ballBeamTwin.root);
 
   // Build articulated 3D hardware twins for ALL remaining acts (Acts 1, 2, 4, 5, 6, 7, 8)!
@@ -1659,16 +2078,21 @@ async function boot() {
     glideCamera,
     recomputeWorkbench,
     renderUI,
-    // read-only handles for scripts/verify_visual.py's 3D placement check
+    // read-only handles for scripts/verify_visual.py's 3D placement & hover checks
     get workbenchHw() { return workbenchHw; },
+    get camera() { return camera; },
+    get scene() { return scene; },
+    get ballBeamTwin() { return ballBeamTwin; },
     BALLBEAM_WIRING_STEPS,
   };
 
   let last = performance.now();
+  let frameCount = 0;
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function tick(now) {
     requestAnimationFrame(tick);
+    frameCount++;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const t = now / 1000;
@@ -1676,16 +2100,20 @@ async function boot() {
     if (camAnim) {
       camAnim.t += dt / camAnim.dur;
       const k = Math.min(1, camAnim.t);
-      const ease = 1 - Math.pow(1 - k, 3);
+      const ease = 1 - (1 - k) ** 3;
       camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
       controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
       if (k >= 1) camAnim = null;
     }
     controls.update();
 
-    // Update active Act 3D hardware & live scopes at 60 FPS!
+    // Update active Act 3D hardware, live current pulses & scopes at 60 FPS!
     if (workbenchStage.visible) {
-      if (state.activeAct === 'act1' && actTwins.act1) {
+      workbenchHw?.update(t, reducedMotionQuery.matches);
+      if (state.activeAct === 'act0' && currentCircuitRes?.act0) {
+        const ledState = currentCircuitRes.act0.leds[0];
+        workbenchHw?.setAct0LedState(Boolean(ledState?.lit), !currentCircuitRes.ok, t);
+      } else if (state.activeAct === 'act1' && actTwins.act1) {
         actTwins.act1.applyState(evaluateAct1Beacon(state.act1), state.act1, t);
       } else if (state.activeAct === 'act2' && actTwins.act2) {
         actTwins.act2.applyState(evaluateRoommate(state.act2), state.act2, t);
@@ -1703,7 +2131,7 @@ async function boot() {
       } else if (state.activeAct === 'act4' && actTwins.act4) {
         const cRes = evaluateLampCircuit(state.act4);
         panTiltSim.step(dt, cRes.ready);
-        actTwins.act4.applyState(panTiltSim, cRes);
+        actTwins.act4.applyState(panTiltSim, cRes, state.act4.placedSteps, t);
         const vc = document.getElementById('vision-canvas');
         if (vc) drawVisionReticle(vc, panTiltSim, cRes.ready);
       } else if (state.activeAct === 'act5' && actTwins.act5) {
@@ -1712,7 +2140,7 @@ async function boot() {
       } else if (state.activeAct === 'act6' && actTwins.act6) {
         const mRes = evaluateDroneMosfet(state.act6);
         seesawSim.step(dt, mRes.ok);
-        actTwins.act6.applyState(seesawSim, mRes, t);
+        actTwins.act6.applyState(seesawSim, mRes, state.act6, t);
         const mc = document.getElementById('mosfet-canvas');
         if (mc) drawMosfetScope(mc, mRes, t);
       } else if (state.activeAct === 'act7' && actTwins.act7) {
@@ -1735,6 +2163,15 @@ async function boot() {
       updateBoardCalloutLabels();
     }
     atelierRoom?.update(t, camera, reducedMotionQuery.matches);
+
+    // Refresh live telemetry in hovered engineering tooltip every 8 frames!
+    if (frameCount % 8 === 0 && hoveredRecord && hoverTooltip && !hoverTooltip.hidden && !draggingAct4Ball) {
+      if (hoveredRecord.kind === 'part' && typeof hoveredRecord.meta.liveFn === 'function') {
+        hoverTooltip.innerHTML = formatInspectCardHtml(hoveredRecord.meta);
+      } else if (hoveredRecord.kind === 'hole' || hoveredRecord.kind === 'pin') {
+        hoverTooltip.innerHTML = formatInspectCardHtml(hoveredRecord.meta, formatNetLive(hoveredRecord.compId, hoveredRecord.pinName));
+      }
+    }
 
     renderer.render(scene, camera);
   }

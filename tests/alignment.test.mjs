@@ -177,3 +177,10 @@ test('All 9 interactive circuit boards seat every component flush on top of the 
     }
   }
 });
+
+test('v2.0.0 Zero hands/arms invariant: buildCelHands is completely removed from src/', () => {
+  const boardsSrc = readFileSync(new URL('../src/scene/boards.js', import.meta.url), 'utf8');
+  const mainSrc = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.equal(boardsSrc.includes('buildCelHands'), false, 'buildCelHands must stay completely deleted from boards.js');
+  assert.equal(mainSrc.includes('buildCelHands'), false, 'buildCelHands must stay completely deleted from main.js');
+});

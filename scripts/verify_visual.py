@@ -198,7 +198,7 @@ def main():
             page.wait_for_function("() => Boolean(window.__ATELIER__ && window.__ATELIER__.state.twinData)", timeout=15000)
             page.wait_for_timeout(850)
 
-            # Act 3 Hero + 5V fault + 10-seed pass + Stamp check
+            # Act 3 Hero + 5V fault + 10-seed pass + Universal 3D Hover Inspector Check!
             layout_issues += check_layout_geometry(page, "1440-act3")
             layout_issues += [f"act3-3d: {i}" for i in page.evaluate(PLACEMENT_JS)]
             # Act 3 wire map: every theme x every font, partly wired and fully wired; light + dark screenshots
@@ -212,6 +212,27 @@ def main():
                     page.click("#close-blueprint")
             page.click("#act3-wire-all")
             page.wait_for_timeout(250)
+
+            # L3 Hover Inspector Verification: project real 3D hole `bb:f15` to screen and hover over it!
+            f15_xy = page.evaluate("""() => {
+                const A = window.__ATELIER__;
+                const p = A.workbenchHw.getWorldPos('bb', 'f15');
+                if (!p) return null;
+                p.project(A.camera);
+                return [(p.x * 0.5 + 0.5) * window.innerWidth, (-p.y * 0.5 + 0.5) * window.innerHeight];
+            }""")
+            assert f15_xy, "Could not project bb:f15 to screen coordinates"
+            page.mouse.move(f15_xy[0], f15_xy[1])
+            page.wait_for_timeout(250)
+            tip_visible = page.locator("#hover-tooltip").is_visible()
+            tip_text = page.locator("#hover-tooltip").inner_text() if tip_visible else ""
+            assert tip_visible, "Expected #hover-tooltip to appear when hovering 3D breadboard hole f15"
+            assert "3.33 V" in tip_text, f"Expected live 3.33 V readout on hovered hole f15, got: {tip_text!r}"
+            assert page.locator("#hover-tooltip .tip-name").count() == 1 and page.locator("#hover-tooltip .tip-cat").count() == 1
+            page.screenshot(path=str(SHOTS / "v2_hover_breadboard_f15.png"))
+            page.mouse.move(20, 20)
+            page.wait_for_timeout(120)
+
             for theme, shot in [("atelier", "light"), ("aizome", "dark")]:
                 page.select_option("#theme-select", theme)
                 for font in ["theme", "opendyslexic", "atkinson"]:
