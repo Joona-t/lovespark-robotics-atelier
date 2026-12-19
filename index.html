@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Bandai Namco x Studio Ghibli cozy 3D robotics learning game built on real CAD twins, deterministic electronics, and control physics." />
-  <meta property="og:title" content="LoveSpark Robotics Atelier — Cozy 3D Robotics Workshop" />
-  <meta property="og:description" content="Inspect 9 interactive 3D boards, wire breadboards with real electrical safety checks, and bring 11 Robot Lab CAD twins to life from Act 0 to Two Robots Playing Catch." />
+  <meta name="description" content="Work in progress: Bandai Namco x Studio Ghibli cozy 3D robotics learning workbench inspired by @0xKapri and built as the base for Joona's real-life robotics projects." />
+  <meta property="og:title" content="LoveSpark Robotics Atelier (WIP) — Cozy 3D Robotics Workshop" />
+  <meta property="og:description" content="Work in progress: inspect 9 interactive 3D boards, wire breadboards with real electrical safety checks, and explore 11 Robot Lab CAD twins — the base for Joona's real-life builds, ramping up in January 2027." />
   <link rel="icon" type="image/svg+xml" href="./public/favicon.svg" />
-  <title>LoveSpark Robotics Atelier — Cozy 3D Robotics Workshop</title>
+  <title>LoveSpark Robotics Atelier (WIP) — Cozy 3D Robotics Workshop</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -18,9 +18,10 @@
   <div class="atelier-shell">
     <!-- Row 1: Single Non-Overlapping Top Bar -->
     <header class="top-bar">
-      <div class="brand-pill" title="LoveSpark Robotics Atelier — MIT Open Source">
+      <div class="brand-pill" title="LoveSpark Robotics Atelier — Work in Progress (MIT Open Source)">
         <span class="brand-dot" aria-hidden="true"></span>
         <span>LoveSpark Atelier</span>
+        <button id="wip-badge-btn" class="badge wip" type="button" aria-haspopup="dialog" aria-controls="about-modal" title="Work in Progress — read project note &amp; inspiration">WIP</button>
         <span id="stamp-pill" class="badge ok" title="Atelier Craft Stamps Earned">0/9 Acts</span>
       </div>
 
@@ -90,6 +91,20 @@
         <button id="close-blueprint" class="ctrl-btn" type="button">Close</button>
       </div>
       <div id="blueprint-svg-wrap"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Work in Progress, Site Inspiration & Real-Life Robotics Roadmap -->
+  <div id="about-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="modal-card about-modal-card">
+      <div class="modal-head">
+        <div class="about-modal-title-wrap">
+          <span class="badge wip">Work in Progress</span>
+          <h2 id="about-title" style="margin:0;font-size:18px;">Inspiration &amp; Real-Life Projects</h2>
+        </div>
+        <button id="close-about" class="ctrl-btn" type="button">Close</button>
+      </div>
+      <div id="about-modal-body" class="about-modal-body"></div>
     </div>
   </div>
 

@@ -88,3 +88,12 @@ Joona, 2026-12-11: "Only put the prints that I've physically made and taken pict
 
 ### Not done
 - If Joona photographs a printed robot part (the ball-and-beam and the Roommate head are the likely ones), add it to `prints.json` first; only then may the Atelier call it a print.
+
+## v2.0.1 (2026-12-20): Work-in-Progress status, site inspiration & real-life roadmap note
+
+Joona (2026-12-20): update Robotics Atelier to state clearly that it is a WIP, credit the site inspiration and the base of his real-life projects, note the Amazon parts delay (ordered nearly a month ago) and current focus on other projects, and set expectations for ramping back up in January 2027.
+
+### Changes
+- **Single source of truth (`src/data/catalog.js` `ATELIER_ABOUT`):** Centralizes the WIP status note, Amazon parts delay + January 2027 timeline, site inspirations (`robotics-engineering.fullist.dev` by `@0xKapri` / `@0xCodila`, Bandai Namco × Studio Ghibli aesthetic, Gemini 4 Hydrogen for Robotics + `lovespark-coursekit`), and real-life hardware roadmap base (Roommate, Ball & Beam P01, AI Desk Lamp Robot inspired by InteractionLabs' Ongo, Kipinä 75 Micro Drone, Amanita muscaria Mushroom Walker inspired by Microduck, and Two Robots Playing Catch).
+- **UI & Metadata (`index.html`, `styles.css`, `src/main.js`, `README.md`):** Added clickable `WIP` badge in `.brand-pill`, concise always-visible `.wip-banner` at the top of the Workbench card, `#about-modal` dialog (also bound to `I` shortcut and `Escape`), inline status & inspiration section at the top of `Grimoire`, updated `<title>`/`meta` tags, and updated `README.md`.
+- **Verification (`tests/sim.test.mjs`, `scripts/verify_visual.py`):** Added L3 unit test for `ATELIER_ABOUT` invariants (including zero unverified `"printed"` claims), automatic Chrome fallback when Playwright's bundled headless shell is missing, and visual/geometry checks on `#wip-badge-btn`, `.wip-banner`, and `#about-modal` at 1440 / 1280 / 768 / 375 px.

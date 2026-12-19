@@ -464,6 +464,135 @@ html, body {
   border-color: var(--danger);
 }
 
+.badge.wip {
+  background: var(--warm-tab);
+  color: #241a21;
+  border-color: var(--border);
+}
+
+button.badge.wip {
+  appearance: none;
+  font-family: inherit;
+  cursor: pointer;
+  line-height: 1.25;
+}
+
+button.badge.wip:hover {
+  filter: brightness(0.95);
+}
+
+.wip-banner {
+  background: var(--sheet-alt);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.42;
+}
+
+.wip-banner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wip-banner-text {
+  margin: 0;
+  color: var(--ink);
+}
+
+.wip-note-btn {
+  appearance: none;
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 3px 8px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.wip-note-btn:hover {
+  background: var(--paper);
+}
+
+.about-modal-card {
+  width: min(720px, 100%);
+}
+
+.about-modal-title-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.about-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about-copy {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.about-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.about-list-item {
+  background: var(--paper);
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12.5px;
+  line-height: 1.42;
+}
+
+.about-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.about-link {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.about-link:hover {
+  color: var(--pink-accent);
+}
+
+.about-detail {
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .action-row {
   display: flex;
   flex-wrap: wrap;
@@ -662,7 +791,7 @@ input[type="range"] {
 
 .modal-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
 }

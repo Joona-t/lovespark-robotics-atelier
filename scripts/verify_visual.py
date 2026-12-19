@@ -173,15 +173,20 @@ def main():
 
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(
-                headless=True,
-                args=[
-                    "--use-gl=angle",
-                    "--use-angle=swiftshader",
-                    "--enable-webgl",
-                    "--ignore-gpu-blocklist",
-                ],
-            )
+            launch_args = [
+                "--use-gl=angle",
+                "--use-angle=swiftshader",
+                "--enable-webgl",
+                "--ignore-gpu-blocklist",
+            ]
+            try:
+                browser = p.chromium.launch(headless=True, args=launch_args)
+            except Exception:
+                browser = p.chromium.launch(
+                    channel="chrome",
+                    headless=True,
+                    args=["--enable-webgl", "--ignore-gpu-blocklist"],
+                )
             page = browser.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
             page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
             page.on("pageerror", lambda e: page_errors.append(str(e)))
@@ -201,6 +206,25 @@ def main():
             # Act 3 Hero + 5V fault + 10-seed pass + Universal 3D Hover Inspector Check!
             layout_issues += check_layout_geometry(page, "1440-act3")
             layout_issues += [f"act3-3d: {i}" for i in page.evaluate(PLACEMENT_JS)]
+            assert page.locator("#wip-badge-btn").is_visible(), "Expected WIP badge in top bar"
+            assert page.locator(".wip-banner").is_visible(), "Expected inline WIP banner in left card"
+            page.click("#wip-badge-btn")
+            page.wait_for_timeout(150)
+            assert page.locator("#about-modal.open").is_visible(), "Expected #about-modal to open from WIP badge"
+            about_text = page.locator("#about-modal").inner_text()
+            for needle in ["Work in Progress", "Amazon", "January 2027", "robotics-engineering.fullist.dev", "Ongo", "Microduck"]:
+                assert needle in about_text, f"Expected {needle!r} in #about-modal"
+            modal_printed = page.evaluate("""() => (document.querySelector('#about-modal')?.innerText.match(/[^.\\n]*\\bprinted\\b[^.\\n]*/gi) || [])""")
+            assert not modal_printed, f"Unverified 'printed' claim in #about-modal: {modal_printed[:3]}"
+            layout_issues += check_layout_geometry(page, "1440-about-modal")
+            page.screenshot(path=str(SHOTS / "v2_about_modal_light.png"))
+            page.select_option("#theme-select", "aizome")
+            page.wait_for_timeout(120)
+            page.screenshot(path=str(SHOTS / "v2_about_modal_dark.png"))
+            page.select_option("#theme-select", "atelier")
+            page.click("#close-about")
+            page.wait_for_timeout(120)
+            assert not page.locator("#about-modal.open").is_visible(), "Expected #about-modal to close cleanly"
             # Act 3 wire map: every theme x every font, partly wired and fully wired; light + dark screenshots
             for theme in ["atelier", "bubblegum", "aizome"]:
                 for font in ["theme", "opendyslexic", "atkinson"]:
@@ -339,6 +363,12 @@ def main():
                     page.click("[data-mode='workbench']")
                     page.wait_for_timeout(700)
                     page.screenshot(path=str(SHOTS / "v1_375_workbench.png"))
+                    page.click("#wip-badge-btn")
+                    page.wait_for_timeout(200)
+                    layout_issues += check_layout_geometry(page, "375x812-about-modal")
+                    page.screenshot(path=str(SHOTS / "v2_375_about_modal.png"))
+                    page.click("#close-about")
+                    page.wait_for_timeout(120)
                     page.click("[data-mode='robots']")
                     page.wait_for_timeout(700)
                     layout_issues += check_layout_geometry(page, "375x812-robots")

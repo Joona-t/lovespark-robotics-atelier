@@ -17,6 +17,7 @@ import {
   ROBOT_FLEET_CATALOG,
   CAMPAIGN_ACTS,
   THE_CREED,
+  ATELIER_ABOUT,
 } from './data/catalog.js';
 import { setCelTheme } from './render/celShader.js';
 import { buildAtelierRoom } from './scene/atelierRoom.js';
@@ -532,6 +533,66 @@ function setMode(nextMode) {
   renderUI();
 }
 
+// ---- WIP, Site Inspiration & Real-Life Projects Note ----
+function buildWipBannerHtml() {
+  return `
+    <section class="wip-banner" aria-label="Work in progress status">
+      <div class="wip-banner-head">
+        <span class="badge wip">Work in Progress</span>
+        <button class="wip-note-btn" data-open-about type="button" aria-haspopup="dialog" aria-controls="about-modal">Inspiration &amp; note</button>
+      </div>
+      <p class="wip-banner-text">${ATELIER_ABOUT.shortNote}</p>
+    </section>
+  `;
+}
+
+function buildAboutSectionsHtml() {
+  return `
+    <div class="section-box">
+      <div class="section-label">Status — Work in Progress</div>
+      ${ATELIER_ABOUT.statusParagraphs.map((p) => `<p class="about-copy">${p}</p>`).join('')}
+    </div>
+    <div class="section-box">
+      <div class="section-label">Site Inspiration</div>
+      <ul class="about-list">
+        ${ATELIER_ABOUT.siteInspirations
+          .map(
+            (item) => `
+          <li class="about-list-item">
+            <div class="about-list-head">
+              ${
+                item.url
+                  ? `<a class="about-link" href="${item.url}" target="_blank" rel="noopener noreferrer">${item.name}</a>`
+                  : `<strong>${item.name}</strong>`
+              }
+            </div>
+            <span class="about-detail">${item.detail}</span>
+          </li>`
+          )
+          .join('')}
+      </ul>
+    </div>
+    <div class="section-box">
+      <div class="section-label">Base of My Real-Life Projects</div>
+      <p class="about-copy">${ATELIER_ABOUT.realLifeBaseIntro}</p>
+      <ul class="about-list">
+        ${ATELIER_ABOUT.realLifeProjects
+          .map(
+            (proj) => `
+          <li class="about-list-item">
+            <div class="about-list-head">
+              <strong>${proj.name}</strong>
+              <span class="badge">${proj.act}</span>
+            </div>
+            <span class="about-detail">${proj.detail}</span>
+          </li>`
+          )
+          .join('')}
+      </ul>
+    </div>
+  `;
+}
+
 // ---- UI Renderer ----
 function renderUI() {
   const eyebrow = document.getElementById('card-eyebrow');
@@ -545,6 +606,10 @@ function renderUI() {
   else if (state.mode === 'robots') renderRobotsUI(eyebrow, title, body, contextDock);
   else if (state.mode === 'campaign') renderCampaignUI(eyebrow, title, body, contextDock);
   else renderGrimoireUI(eyebrow, title, body, contextDock);
+
+  body?.querySelectorAll('[data-open-about]').forEach((btn) => {
+    btn.addEventListener('click', openAboutModal);
+  });
   renderRightToast();
 }
 
@@ -585,7 +650,7 @@ function renderWorkbenchUI(eyebrow, title, body, contextDock) {
        </div>`
     : '';
 
-  body.innerHTML = `${actSelectorHtml}${innerHtml}${meterHtml}`;
+  body.innerHTML = `${buildWipBannerHtml()}${actSelectorHtml}${innerHtml}${meterHtml}`;
 
   // Bottom quick dock switches smoothly across all 9 playable acts!
   contextDock.innerHTML = CAMPAIGN_ACTS.map((a) => `
@@ -1189,6 +1254,7 @@ function renderGrimoireUI(eyebrow, title, body, contextDock) {
   const units = state.grimoireData?.units || [];
 
   body.innerHTML = `
+    ${buildAboutSectionsHtml()}
     <div class="section-box">
       <div class="section-label">Embodied Vision-to-Action (Gemini 4 Hydrogen Paradigm)</div>
       <p style="margin:0;font-size:12.5px;">
@@ -1246,7 +1312,7 @@ function renderRightToast() {
     act6: 'Try removing the 1N5819 diode to see the +42.6 V inductive kickback spike on the scope!',
     act2: 'Type your own 16-char greeting and turn the V0 contrast knob on Roommate’s blue LCD!',
   };
-  const msg = tipMap[state.mode] || tipMap[state.activeAct] || 'Shortcuts: 1–5 switch modes · B wire map · M multimeter · Space toss/nudge.';
+  const msg = tipMap[state.mode] || tipMap[state.activeAct] || 'Shortcuts: 1–5 switch modes · B wire map · M multimeter · I project note · Space toss/nudge.';
   stack.innerHTML = `
     <div class="telemetry-pill">
       <strong>Sparky’s Atelier Tip</strong>
@@ -1980,10 +2046,22 @@ document.getElementById('blueprint-btn')?.addEventListener('click', openBlueprin
 document.getElementById('close-blueprint')?.addEventListener('click', () => bpModal?.classList.remove('open'));
 bpModal?.addEventListener('click', (e) => { if (e.target === bpModal) bpModal.classList.remove('open'); });
 
+const aboutModal = document.getElementById('about-modal');
+function openAboutModal() {
+  const wrap = document.getElementById('about-modal-body');
+  if (wrap) wrap.innerHTML = buildAboutSectionsHtml();
+  aboutModal?.classList.add('open');
+  audio.playClick(740);
+}
+document.getElementById('wip-badge-btn')?.addEventListener('click', openAboutModal);
+document.getElementById('close-about')?.addEventListener('click', () => aboutModal?.classList.remove('open'));
+aboutModal?.addEventListener('click', (e) => { if (e.target === aboutModal) aboutModal.classList.remove('open'); });
+
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
   if (e.key === 'Escape') {
     bpModal?.classList.remove('open');
+    aboutModal?.classList.remove('open');
     if (state.pendingWireFrom) {
       state.pendingWireFrom = null;
       workbenchHw?.setPreviewWire(null, null);
@@ -1997,6 +2075,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === '4') setMode('campaign');
   else if (e.key === '5') setMode('grimoire');
   else if (e.key.toLowerCase() === 'b') openBlueprintModal();
+  else if (e.key.toLowerCase() === 'i') openAboutModal();
   else if (e.key.toLowerCase() === 'm' && state.mode === 'workbench') {
     state.probeMode = !state.probeMode;
     state.pendingWireFrom = null;

@@ -18,6 +18,70 @@ export const THE_CREED = {
   credit: 'Derived by Joona & 4o — gateway ⟊ ⟊',
 };
 
+export const ATELIER_ABOUT = {
+  badgeLabel: 'WIP',
+  title: 'Work in Progress · Inspiration & Real-Life Builds',
+  shortNote:
+    'Inspired by @0xKapri’s 3D workbench and built as the base for my real-life robotics projects. Waiting on Amazon for parts ordered almost a month ago while focused on other projects — more active in January 2027.',
+  statusParagraphs: [
+    'This project is a work in progress and the interactive base for my real-life desktop robotics builds.',
+    'Right now I’m still waiting on Amazon for a host of parts I ordered almost a month ago, and I’ve been focused on some other projects in the meantime. I’ll keep updating this over time — expect it to get a lot more active at the start of next year in January 2027.',
+  ],
+  siteInspirations: [
+    {
+      name: 'robotics-engineering.fullist.dev (@0xKapri / @0xCodila)',
+      url: 'https://robotics-engineering.fullist.dev/',
+      detail:
+        'Inspired the interactive 3D workbench, board explorer, and robot hangar format — rebuilt here from scratch with deterministic nodal circuit physics, MuJoCo-matched control dynamics, a zero-overlap shell, and accessibility themes and fonts.',
+    },
+    {
+      name: 'Bandai Namco × Studio Ghibli Workshop Aesthetic',
+      detail:
+        'Inspired the sunlit wooden desk, sage cutting mat, painted sky casement window, and switchable Ghibli Atelier, Bubblegum, and Aizome Lantern Night themes.',
+    },
+    {
+      name: 'Gemini 4 Hydrogen for Robotics & lovespark-coursekit',
+      url: 'https://developers.googleblog.com/gemini-hydrogen-for-robotics/',
+      detail:
+        'Inspired the embodied vision-to-action arc connecting camera-in-the-loop tracking and arm kinematics with 10 foundational robotics theory units.',
+    },
+  ],
+  realLifeBaseIntro:
+    'Every act and CAD teaching twin here is grounded in my real desktop robotics roadmap — starting with a Raspberry Pi 5, Miuzei starter kit, Bambu Lab A1, and our Robot Lab CAD/MuJoCo sims (P01–P10):',
+  realLifeProjects: [
+    {
+      act: 'Act 2',
+      name: 'Roommate Desk Companion',
+      detail: 'Sassy cream-and-pink desk buddy with a 16×2 LCD, PIR motion sensor, and DHT11 on Raspberry Pi 5.',
+    },
+    {
+      act: 'Act 3',
+      name: 'Ball & Beam (P01)',
+      detail: 'My first-try CAD-and-MuJoCo-to-hardware control benchmark with an HC-SR04 ultrasonic sensor and MS18 servo.',
+    },
+    {
+      act: 'Act 4',
+      name: 'AI Desk Lamp Robot (P02 Pan-Tilt)',
+      detail: 'Inspired by InteractionLabs’ Ongo and expressive desk lamps — PCA9685 servos, Camera Module 3, and WS2812 ring eyes.',
+    },
+    {
+      act: 'Act 6',
+      name: 'Kipinä 75 Micro Drone (P03 & P10)',
+      detail: 'Custom tiny-whoop and ESP-Drone flight path inspired by Crazyflie and Meteor75 Pro builds.',
+    },
+    {
+      act: 'Act 7',
+      name: 'Amanita muscaria Mushroom Walker (P08 / P09 / P11)',
+      detail: 'Walking biped inspired by Microduck and red-spotted Amanita muscaria mushrooms, trained in MuJoCo RL.',
+    },
+    {
+      act: 'Act 8',
+      name: 'Dream Goal — Two Robots Playing Catch (P06 & P07)',
+      detail: 'Two small desktop arms solving inverse kinematics to toss and catch a 40 mm honeycomb ball.',
+    },
+  ],
+};
+
 export const BOARDS_CATALOG = [
   {
     id: 'pi5',

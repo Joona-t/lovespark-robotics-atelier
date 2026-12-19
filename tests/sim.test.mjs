@@ -5,6 +5,7 @@ import {
   BALLBEAM_WIRING_STEPS,
   ACT0_LED_STEPS,
 } from '../src/sim/circuit.js';
+import { ATELIER_ABOUT } from '../src/data/catalog.js';
 import {
   BallBeamSim,
   runTwinSelfChecks,
@@ -377,4 +378,23 @@ test('v2.0.0 Ohm’s Law resistor currents (mA), power (mW), thermal overload & 
   const hotState = hot.resistorStates.get('hot_r');
   assert.equal(hotState.overloaded, true, '10 ohm across 5 V dissipates 2500 mW (> 250 mW 1/4W limit)!');
   assert.ok(hotState.powerMw >= 2499);
+});
+
+test('ATELIER_ABOUT: single source of truth documents WIP, Amazon parts wait, January 2027, site & real-life inspirations, zero printed claims', () => {
+  const combined = [
+    ATELIER_ABOUT.title,
+    ATELIER_ABOUT.shortNote,
+    ...ATELIER_ABOUT.statusParagraphs,
+    ATELIER_ABOUT.realLifeBaseIntro,
+    ...ATELIER_ABOUT.siteInspirations.flatMap((x) => [x.name, x.url || '', x.detail]),
+    ...ATELIER_ABOUT.realLifeProjects.flatMap((x) => [x.act, x.name, x.detail]),
+  ].join(' ');
+  assert.match(combined, /work in progress/i);
+  assert.match(combined, /amazon/i);
+  assert.match(combined, /january 2027/i);
+  assert.match(combined, /robotics-engineering\.fullist\.dev/i);
+  assert.match(combined, /0xKapri/i);
+  assert.match(combined, /Ongo/i);
+  assert.match(combined, /Microduck/i);
+  assert.equal(/\bprinted\b/i.test(combined), false, 'ATELIER_ABOUT must not contain unverified "printed" claims');
 });

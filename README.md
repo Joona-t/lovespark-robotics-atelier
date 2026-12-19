@@ -1,8 +1,24 @@
-# LoveSpark Robotics Atelier (v1.3.1)
+# LoveSpark Robotics Atelier (v2.0 · Work in Progress)
 
-A free, local-first, MIT-licensed **Bandai Namco × Studio Ghibli cozy 3D robotics learning game** built directly on Joona's Robot Lab CAD/MuJoCo teaching twins, Raspberry Pi 5 + Miuzei kit hardware roadmap, `@0xKapri`'s interactive 3D workbench, and Google's **Gemini 4 Hydrogen** vision-to-action robotics paradigm.
+> **Status — Work in Progress:** This is a WIP and the interactive base for my real-life desktop robotics projects. I'm still waiting on Amazon for a host of parts I ordered almost a month ago, and I've been focused on some other projects lately — so I'll keep updating this over time and expect it to get a lot more active at the start of next year in **January 2027**.
 
-## Feature Set (v1.3.1)
+A free, local-first, MIT-licensed **Bandai Namco × Studio Ghibli cozy 3D robotics learning workbench** built directly on Joona's real-life Robot Lab CAD/MuJoCo teaching twins and Raspberry Pi 5 + Miuzei kit hardware roadmap.
+
+## Inspiration & Real-Life Project Base
+
+- **Site Inspiration:**
+  - Interactive 3D workbench, board explorer, and robot gallery format inspired by [`robotics-engineering.fullist.dev`](https://robotics-engineering.fullist.dev/) (`@0xKapri` / `@0xCodila`), rebuilt from scratch with deterministic nodal circuit physics, real Ohm's Law telemetry, MuJoCo-matched control dynamics, a zero-overlap layout, and accessibility themes/fonts.
+  - Sunlit workshop aesthetic inspired by **Bandai Namco × Studio Ghibli**.
+  - Embodied vision-to-action arc inspired by Google's **Gemini 4 Hydrogen for Robotics** (`developers.googleblog.com/gemini-hydrogen-for-robotics/`) paired with `lovespark-coursekit`.
+- **Base of Joona's Real-Life Projects (Raspberry Pi 5 + Miuzei kit + Bambu Lab A1 + Robot Lab):**
+  - **Roommate (Act 2):** Desk companion with 16×2 LCD, PIR motion sensor, and DHT11 on Pi 5.
+  - **Ball & Beam — P01 (Act 3):** First-try CAD/MuJoCo-to-hardware control benchmark with HC-SR04 sonar and MS18 servo.
+  - **AI Desk Lamp Robot — P02 (Act 4):** Inspired by **InteractionLabs' Ongo** and expressive desk lamps (PCA9685, Camera Module 3, WS2812 ring eyes).
+  - **Kipinä 75 Micro Drone — P03 & P10 (Act 6):** Tiny-whoop & ESP-Drone path (Crazyflie-compatible / Meteor75 Pro).
+  - **Amanita muscaria Mushroom Walker — P08 / P09 / P11 (Act 7):** Walking biped inspired by **Microduck** and *Amanita muscaria*, trained in MuJoCo RL.
+  - **Two Robots Playing Catch — P06 & P07 (Act 8):** Dream goal — two small desktop arms tossing and catching a 40 mm honeycomb ball.
+
+## Feature Set (v2.0)
 
 Prints: the Atelier offers no printable files and shows no print props. Only pieces Joona has physically printed and photographed belong here, and no robot part is in that record yet (2026-12-11). The robots below are CAD teaching twins, not prints.
 
