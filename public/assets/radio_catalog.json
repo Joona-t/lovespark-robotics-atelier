@@ -1,0 +1,891 @@
+{
+  "version": 1,
+  "artist": "Bvby Ash",
+  "brand": "LoveSpark Radio",
+  "totalStations": 6,
+  "totalTracks": 101,
+  "totalDurationSec": 18816.7,
+  "totalBytes": 266865319,
+  "stations": [
+    {
+      "id": "jazz-house",
+      "genre": "Jazz House",
+      "album": "Low Light Transit",
+      "artist": "Bvby Ash",
+      "tagline": "Late-night studio jazz house for focused wiring & code.",
+      "accent": "#345995",
+      "cover": "covers/low-light-transit.webp",
+      "totalDurationSec": 6465.3,
+      "tracks": [
+        {
+          "id": "jazz-house-01",
+          "n": 1,
+          "title": "Late Shift Geometry",
+          "durationSec": 239.21,
+          "src": "audio/jazz-house/01-late-shift-geometry.m4a",
+          "bytes": 3392063
+        },
+        {
+          "id": "jazz-house-02",
+          "n": 2,
+          "title": "The Architect's Late Shift",
+          "durationSec": 177.42,
+          "src": "audio/jazz-house/02-the-architect-s-late-shift.m4a",
+          "bytes": 2516415
+        },
+        {
+          "id": "jazz-house-03",
+          "n": 3,
+          "title": "Blueprints Over Espresso",
+          "durationSec": 178.93,
+          "src": "audio/jazz-house/03-blueprints-over-espresso.m4a",
+          "bytes": 2537774
+        },
+        {
+          "id": "jazz-house-04",
+          "n": 4,
+          "title": "The Studio Window",
+          "durationSec": 177.96,
+          "src": "audio/jazz-house/04-the-studio-window.m4a",
+          "bytes": 2523946
+        },
+        {
+          "id": "jazz-house-05",
+          "n": 5,
+          "title": "Midnight Commute",
+          "durationSec": 178.86,
+          "src": "audio/jazz-house/05-midnight-commute.m4a",
+          "bytes": 2536779
+        },
+        {
+          "id": "jazz-house-06",
+          "n": 6,
+          "title": "The Quiet Exchange",
+          "durationSec": 178.86,
+          "src": "audio/jazz-house/06-the-quiet-exchange.m4a",
+          "bytes": 2536769
+        },
+        {
+          "id": "jazz-house-07",
+          "n": 7,
+          "title": "Velvet Pavement",
+          "durationSec": 176.12,
+          "src": "audio/jazz-house/07-velvet-pavement.m4a",
+          "bytes": 2497947
+        },
+        {
+          "id": "jazz-house-08",
+          "n": 8,
+          "title": "Asphalt Waltz",
+          "durationSec": 180.28,
+          "src": "audio/jazz-house/08-asphalt-waltz.m4a",
+          "bytes": 2556850
+        },
+        {
+          "id": "jazz-house-09",
+          "n": 9,
+          "title": "Sunlight Across the Floor",
+          "durationSec": 87.56,
+          "src": "audio/jazz-house/09-sunlight-across-the-floor.m4a",
+          "bytes": 1242832
+        },
+        {
+          "id": "jazz-house-10",
+          "n": 10,
+          "title": "Velvet Traction",
+          "durationSec": 164.07,
+          "src": "audio/jazz-house/10-velvet-traction.m4a",
+          "bytes": 2327154
+        },
+        {
+          "id": "jazz-house-11",
+          "n": 11,
+          "title": "Upper West Transit",
+          "durationSec": 180.3,
+          "src": "audio/jazz-house/11-upper-west-transit.m4a",
+          "bytes": 2557184
+        },
+        {
+          "id": "jazz-house-12",
+          "n": 12,
+          "title": "Indigo Glass",
+          "durationSec": 171.81,
+          "src": "audio/jazz-house/12-indigo-glass.m4a",
+          "bytes": 2436735
+        },
+        {
+          "id": "jazz-house-13",
+          "n": 13,
+          "title": "Three AM Transit",
+          "durationSec": 172.76,
+          "src": "audio/jazz-house/13-three-am-transit.m4a",
+          "bytes": 2450231
+        },
+        {
+          "id": "jazz-house-14",
+          "n": 14,
+          "title": "Last Call at 2AM",
+          "durationSec": 180.23,
+          "src": "audio/jazz-house/14-last-call-at-2am.m4a",
+          "bytes": 2556183
+        },
+        {
+          "id": "jazz-house-15",
+          "n": 15,
+          "title": "Brass at Twilight",
+          "durationSec": 171.39,
+          "src": "audio/jazz-house/15-brass-at-twilight.m4a",
+          "bytes": 2430892
+        },
+        {
+          "id": "jazz-house-16",
+          "n": 16,
+          "title": "Midnight at the Loft",
+          "durationSec": 179.63,
+          "src": "audio/jazz-house/16-midnight-at-the-loft.m4a",
+          "bytes": 2547643
+        },
+        {
+          "id": "jazz-house-17",
+          "n": 17,
+          "title": "Midnight Ink",
+          "durationSec": 180.23,
+          "src": "audio/jazz-house/17-midnight-ink.m4a",
+          "bytes": 2556191
+        },
+        {
+          "id": "jazz-house-18",
+          "n": 18,
+          "title": "Platform 4",
+          "durationSec": 179.84,
+          "src": "audio/jazz-house/18-platform-4.m4a",
+          "bytes": 2550594
+        },
+        {
+          "id": "jazz-house-19",
+          "n": 19,
+          "title": "Coffee at Midnight",
+          "durationSec": 173.87,
+          "src": "audio/jazz-house/19-coffee-at-midnight.m4a",
+          "bytes": 2466029
+        },
+        {
+          "id": "jazz-house-20",
+          "n": 20,
+          "title": "Tuesday at Two",
+          "durationSec": 216.83,
+          "src": "audio/jazz-house/20-tuesday-at-two.m4a",
+          "bytes": 3074810
+        },
+        {
+          "id": "jazz-house-21",
+          "n": 21,
+          "title": "Before the City Wakes",
+          "durationSec": 215.48,
+          "src": "audio/jazz-house/21-before-the-city-wakes.m4a",
+          "bytes": 3055742
+        },
+        {
+          "id": "jazz-house-22",
+          "n": 22,
+          "title": "Three O'Clock Swerve",
+          "durationSec": 248.52,
+          "src": "audio/jazz-house/22-three-o-clock-swerve.m4a",
+          "bytes": 3524037
+        },
+        {
+          "id": "jazz-house-23",
+          "n": 23,
+          "title": "Midnight Balance",
+          "durationSec": 174.08,
+          "src": "audio/jazz-house/23-midnight-balance.m4a",
+          "bytes": 2468989
+        },
+        {
+          "id": "jazz-house-24",
+          "n": 24,
+          "title": "Midnight Ledger",
+          "durationSec": 179.4,
+          "src": "audio/jazz-house/24-midnight-ledger.m4a",
+          "bytes": 2544741
+        },
+        {
+          "id": "jazz-house-25",
+          "n": 25,
+          "title": "Before the Morning",
+          "durationSec": 171.22,
+          "src": "audio/jazz-house/25-before-the-morning.m4a",
+          "bytes": 2428866
+        },
+        {
+          "id": "jazz-house-26",
+          "n": 26,
+          "title": "Seven AM Departure",
+          "durationSec": 171.41,
+          "src": "audio/jazz-house/26-seven-am-departure.m4a",
+          "bytes": 2431147
+        },
+        {
+          "id": "jazz-house-27",
+          "n": 27,
+          "title": "Copper Horizon",
+          "durationSec": 171.41,
+          "src": "audio/jazz-house/27-copper-horizon.m4a",
+          "bytes": 2431143
+        },
+        {
+          "id": "jazz-house-28",
+          "n": 28,
+          "title": "Streetlight Patterns",
+          "durationSec": 173.55,
+          "src": "audio/jazz-house/28-streetlight-patterns.m4a",
+          "bytes": 2461424
+        },
+        {
+          "id": "jazz-house-29",
+          "n": 29,
+          "title": "Tuesday at Two AM",
+          "durationSec": 173.45,
+          "src": "audio/jazz-house/29-tuesday-at-two-am.m4a",
+          "bytes": 2460105
+        },
+        {
+          "id": "jazz-house-30",
+          "n": 30,
+          "title": "Copper and Smoke",
+          "durationSec": 179.82,
+          "src": "audio/jazz-house/30-copper-and-smoke.m4a",
+          "bytes": 2550259
+        },
+        {
+          "id": "jazz-house-31",
+          "n": 31,
+          "title": "Low Light Transit",
+          "durationSec": 247.27,
+          "src": "audio/jazz-house/31-low-light-transit.m4a",
+          "bytes": 3506252
+        },
+        {
+          "id": "jazz-house-32",
+          "n": 32,
+          "title": "Platform 4 (take 2)",
+          "durationSec": 174.13,
+          "src": "audio/jazz-house/32-platform-4-take-2.m4a",
+          "bytes": 2469650
+        },
+        {
+          "id": "jazz-house-33",
+          "n": 33,
+          "title": "Velvet Asphalt",
+          "durationSec": 174.2,
+          "src": "audio/jazz-house/33-velvet-asphalt.m4a",
+          "bytes": 2470632
+        },
+        {
+          "id": "jazz-house-34",
+          "n": 34,
+          "title": "The Midnight Line",
+          "durationSec": 246.32,
+          "src": "audio/jazz-house/34-the-midnight-line.m4a",
+          "bytes": 3492760
+        },
+        {
+          "id": "jazz-house-35",
+          "n": 35,
+          "title": "View from Forty-Two",
+          "durationSec": 218.85,
+          "src": "audio/jazz-house/35-view-from-forty-two.m4a",
+          "bytes": 3103445
+        }
+      ]
+    },
+    {
+      "id": "bossa-nova",
+      "genre": "Bossa Nova",
+      "album": "Horas de Brisa",
+      "artist": "Bvby Ash",
+      "tagline": "Sunlit Portuguese coastal bossa nova for relaxed soldering.",
+      "accent": "#2c7a62",
+      "cover": "covers/horas-de-brisa.webp",
+      "totalDurationSec": 4108.5,
+      "tracks": [
+        {
+          "id": "bossa-nova-01",
+          "n": 1,
+          "title": "Brisa no Cais",
+          "durationSec": 192.22,
+          "src": "audio/bossa-nova/01-brisa-no-cais.m4a",
+          "bytes": 2725994
+        },
+        {
+          "id": "bossa-nova-02",
+          "n": 2,
+          "title": "Onde o Mar Beija",
+          "durationSec": 203.87,
+          "src": "audio/bossa-nova/02-onde-o-mar-beija.m4a",
+          "bytes": 2891194
+        },
+        {
+          "id": "bossa-nova-03",
+          "n": 3,
+          "title": "O Sal Desse Beijo",
+          "durationSec": 159.03,
+          "src": "audio/bossa-nova/03-o-sal-desse-beijo.m4a",
+          "bytes": 2255743
+        },
+        {
+          "id": "bossa-nova-04",
+          "n": 4,
+          "title": "Pé no Asfalto",
+          "durationSec": 172.29,
+          "src": "audio/bossa-nova/04-pe-no-asfalto.m4a",
+          "bytes": 2443645
+        },
+        {
+          "id": "bossa-nova-05",
+          "n": 5,
+          "title": "Céu Sem Véu",
+          "durationSec": 204.66,
+          "src": "audio/bossa-nova/05-ceu-sem-veu.m4a",
+          "bytes": 2902380
+        },
+        {
+          "id": "bossa-nova-06",
+          "n": 6,
+          "title": "Cais do Teu Olhar",
+          "durationSec": 204.66,
+          "src": "audio/bossa-nova/06-cais-do-teu-olhar.m4a",
+          "bytes": 2902384
+        },
+        {
+          "id": "bossa-nova-07",
+          "n": 7,
+          "title": "Coração na Plataforma",
+          "durationSec": 202.94,
+          "src": "audio/bossa-nova/07-coracao-na-plataforma.m4a",
+          "bytes": 2878026
+        },
+        {
+          "id": "bossa-nova-08",
+          "n": 8,
+          "title": "Cais de Partida",
+          "durationSec": 241.23,
+          "src": "audio/bossa-nova/08-cais-de-partida.m4a",
+          "bytes": 3420698
+        },
+        {
+          "id": "bossa-nova-09",
+          "n": 9,
+          "title": "O Passo da Sombra",
+          "durationSec": 173.18,
+          "src": "audio/bossa-nova/09-o-passo-da-sombra.m4a",
+          "bytes": 2456153
+        },
+        {
+          "id": "bossa-nova-10",
+          "n": 10,
+          "title": "Sombras na Calçada",
+          "durationSec": 226.26,
+          "src": "audio/bossa-nova/10-sombras-na-calcada.m4a",
+          "bytes": 3208446
+        },
+        {
+          "id": "bossa-nova-11",
+          "n": 11,
+          "title": "Luz Âmbar, Doce Abraço",
+          "durationSec": 205.4,
+          "src": "audio/bossa-nova/11-luz-ambar-doce-abraco.m4a",
+          "bytes": 2912922
+        },
+        {
+          "id": "bossa-nova-12",
+          "n": 12,
+          "title": "Telhado de Zinco",
+          "durationSec": 203.71,
+          "src": "audio/bossa-nova/12-telhado-de-zinco.m4a",
+          "bytes": 2888891
+        },
+        {
+          "id": "bossa-nova-13",
+          "n": 13,
+          "title": "Janelas Acesas",
+          "durationSec": 242.39,
+          "src": "audio/bossa-nova/13-janelas-acesas.m4a",
+          "bytes": 3437151
+        },
+        {
+          "id": "bossa-nova-14",
+          "n": 14,
+          "title": "A Cidade Respira Calada",
+          "durationSec": 226.67,
+          "src": "audio/bossa-nova/14-a-cidade-respira-calada.m4a",
+          "bytes": 3214373
+        },
+        {
+          "id": "bossa-nova-15",
+          "n": 15,
+          "title": "Silêncio de Prata",
+          "durationSec": 193.47,
+          "src": "audio/bossa-nova/15-silencio-de-prata.m4a",
+          "bytes": 2743769
+        },
+        {
+          "id": "bossa-nova-16",
+          "n": 16,
+          "title": "Um Gole de Silêncio",
+          "durationSec": 193.21,
+          "src": "audio/bossa-nova/16-um-gole-de-silencio.m4a",
+          "bytes": 2740151
+        },
+        {
+          "id": "bossa-nova-17",
+          "n": 17,
+          "title": "A Noite Me Abraça",
+          "durationSec": 226.79,
+          "src": "audio/bossa-nova/17-a-noite-me-abraca.m4a",
+          "bytes": 3216014
+        },
+        {
+          "id": "bossa-nova-18",
+          "n": 18,
+          "title": "Quintal na Noite Alta",
+          "durationSec": 226.72,
+          "src": "audio/bossa-nova/18-quintal-na-noite-alta.m4a",
+          "bytes": 3215018
+        },
+        {
+          "id": "bossa-nova-19",
+          "n": 19,
+          "title": "Cais da Alma",
+          "durationSec": 204.78,
+          "src": "audio/bossa-nova/19-cais-da-alma.m4a",
+          "bytes": 2904025
+        },
+        {
+          "id": "bossa-nova-20",
+          "n": 20,
+          "title": "A Noite Nos Abraça",
+          "durationSec": 204.99,
+          "src": "audio/bossa-nova/20-a-noite-nos-abraca.m4a",
+          "bytes": 2906993
+        }
+      ]
+    },
+    {
+      "id": "lofi-chillhop",
+      "genre": "Lo-Fi & Chillhop",
+      "album": "Empty Avenue",
+      "artist": "Bvby Ash",
+      "tagline": "Warm midnight beats & quiet street corners.",
+      "accent": "#6b4f8c",
+      "cover": null,
+      "totalDurationSec": 3455.4,
+      "tracks": [
+        {
+          "id": "lofi-chillhop-01",
+          "n": 1,
+          "title": "Late Train Home",
+          "durationSec": 157.99,
+          "src": "audio/lofi-chillhop/01-late-train-home.m4a",
+          "bytes": 2240937
+        },
+        {
+          "id": "lofi-chillhop-02",
+          "n": 2,
+          "title": "Asphalt Glide",
+          "durationSec": 171.76,
+          "src": "audio/lofi-chillhop/02-asphalt-glide.m4a",
+          "bytes": 2436079
+        },
+        {
+          "id": "lofi-chillhop-03",
+          "n": 3,
+          "title": "Corner Store Groove",
+          "durationSec": 207.31,
+          "src": "audio/lofi-chillhop/03-corner-store-groove.m4a",
+          "bytes": 2939905
+        },
+        {
+          "id": "lofi-chillhop-04",
+          "n": 4,
+          "title": "Midnight Maze",
+          "durationSec": 202.85,
+          "src": "audio/lofi-chillhop/04-midnight-maze.m4a",
+          "bytes": 2876716
+        },
+        {
+          "id": "lofi-chillhop-05",
+          "n": 5,
+          "title": "After Hours on Fifth",
+          "durationSec": 190.61,
+          "src": "audio/lofi-chillhop/05-after-hours-on-fifth.m4a",
+          "bytes": 2703298
+        },
+        {
+          "id": "lofi-chillhop-06",
+          "n": 6,
+          "title": "Ghost in the Corridor",
+          "durationSec": 203.48,
+          "src": "audio/lofi-chillhop/06-ghost-in-the-corridor.m4a",
+          "bytes": 2885609
+        },
+        {
+          "id": "lofi-chillhop-07",
+          "n": 7,
+          "title": "Sidewalk Glide",
+          "durationSec": 192.24,
+          "src": "audio/lofi-chillhop/07-sidewalk-glide.m4a",
+          "bytes": 2726316
+        },
+        {
+          "id": "lofi-chillhop-08",
+          "n": 8,
+          "title": "Silver Lines",
+          "durationSec": 174.45,
+          "src": "audio/lofi-chillhop/08-silver-lines.m4a",
+          "bytes": 2474239
+        },
+        {
+          "id": "lofi-chillhop-09",
+          "n": 9,
+          "title": "After Hours Alley",
+          "durationSec": 190.01,
+          "src": "audio/lofi-chillhop/09-after-hours-alley.m4a",
+          "bytes": 2694833
+        },
+        {
+          "id": "lofi-chillhop-10",
+          "n": 10,
+          "title": "Only Here Sometimes",
+          "durationSec": 180.28,
+          "src": "audio/lofi-chillhop/10-only-here-sometimes.m4a",
+          "bytes": 2556857
+        },
+        {
+          "id": "lofi-chillhop-11",
+          "n": 11,
+          "title": "Midnight Tide",
+          "durationSec": 205.08,
+          "src": "audio/lofi-chillhop/11-midnight-tide.m4a",
+          "bytes": 2908296
+        },
+        {
+          "id": "lofi-chillhop-12",
+          "n": 12,
+          "title": "Carving the Dark",
+          "durationSec": 204.13,
+          "src": "audio/lofi-chillhop/12-carving-the-dark.m4a",
+          "bytes": 2894818
+        },
+        {
+          "id": "lofi-chillhop-13",
+          "n": 13,
+          "title": "Late Shift Observations",
+          "durationSec": 201.62,
+          "src": "audio/lofi-chillhop/13-late-shift-observations.m4a",
+          "bytes": 2859369
+        },
+        {
+          "id": "lofi-chillhop-14",
+          "n": 14,
+          "title": "Tracing Shadows",
+          "durationSec": 205.08,
+          "src": "audio/lofi-chillhop/14-tracing-shadows.m4a",
+          "bytes": 2908298
+        },
+        {
+          "id": "lofi-chillhop-15",
+          "n": 15,
+          "title": "Corner Bench at Three",
+          "durationSec": 203.41,
+          "src": "audio/lofi-chillhop/15-corner-bench-at-three.m4a",
+          "bytes": 2884622
+        },
+        {
+          "id": "lofi-chillhop-16",
+          "n": 16,
+          "title": "The Slow Glide",
+          "durationSec": 153.18,
+          "src": "audio/lofi-chillhop/16-the-slow-glide.m4a",
+          "bytes": 2172804
+        },
+        {
+          "id": "lofi-chillhop-17",
+          "n": 17,
+          "title": "Three AM Blue",
+          "durationSec": 207.36,
+          "src": "audio/lofi-chillhop/17-three-am-blue.m4a",
+          "bytes": 2940557
+        },
+        {
+          "id": "lofi-chillhop-18",
+          "n": 18,
+          "title": "Nothing Left to Prove",
+          "durationSec": 204.57,
+          "src": "audio/lofi-chillhop/18-nothing-left-to-prove.m4a",
+          "bytes": 2901076
+        }
+      ]
+    },
+    {
+      "id": "cozy-pop-soul",
+      "genre": "Cozy Pop & Soul",
+      "album": "Cozy Season",
+      "artist": "Bvby Ash",
+      "tagline": "Neo-soul, bedroom pop, warm house & candlelit winter grooves.",
+      "accent": "#c4316b",
+      "cover": "covers/cozy-season.webp",
+      "totalDurationSec": 1643.1,
+      "tracks": [
+        {
+          "id": "cozy-pop-soul-01",
+          "n": 1,
+          "title": "Steam on the Window",
+          "durationSec": 124.48,
+          "src": "audio/cozy-pop-soul/01-steam-on-the-window.m4a",
+          "bytes": 1766061
+        },
+        {
+          "id": "cozy-pop-soul-02",
+          "n": 2,
+          "title": "Coffee in a Chipped Mug",
+          "durationSec": 144.99,
+          "src": "audio/cozy-pop-soul/02-coffee-in-a-chipped-mug.m4a",
+          "bytes": 2056765
+        },
+        {
+          "id": "cozy-pop-soul-03",
+          "n": 3,
+          "title": "Sunday Pattern",
+          "durationSec": 162.77,
+          "src": "audio/cozy-pop-soul/03-sunday-pattern.m4a",
+          "bytes": 2308724
+        },
+        {
+          "id": "cozy-pop-soul-04",
+          "n": 4,
+          "title": "Glass and Suede",
+          "durationSec": 156.16,
+          "src": "audio/cozy-pop-soul/04-glass-and-suede.m4a",
+          "bytes": 2214937
+        },
+        {
+          "id": "cozy-pop-soul-05",
+          "n": 5,
+          "title": "Silk and Steel",
+          "durationSec": 166.51,
+          "src": "audio/cozy-pop-soul/05-silk-and-steel.m4a",
+          "bytes": 2361706
+        },
+        {
+          "id": "cozy-pop-soul-06",
+          "n": 6,
+          "title": "Sharp Hemline",
+          "durationSec": 199.3,
+          "src": "audio/cozy-pop-soul/06-sharp-hemline.m4a",
+          "bytes": 2826365
+        },
+        {
+          "id": "cozy-pop-soul-07",
+          "n": 7,
+          "title": "Glass Architecture",
+          "durationSec": 203.94,
+          "src": "audio/cozy-pop-soul/07-glass-architecture.m4a",
+          "bytes": 2892186
+        },
+        {
+          "id": "cozy-pop-soul-08",
+          "n": 8,
+          "title": "Colors Bleeding",
+          "durationSec": 125.62,
+          "src": "audio/cozy-pop-soul/08-colors-bleeding.m4a",
+          "bytes": 1782394
+        },
+        {
+          "id": "cozy-pop-soul-09",
+          "n": 9,
+          "title": "Under the Candle Glow",
+          "durationSec": 174.89,
+          "src": "audio/cozy-pop-soul/09-under-the-candle-glow.m4a",
+          "bytes": 2480510
+        },
+        {
+          "id": "cozy-pop-soul-10",
+          "n": 10,
+          "title": "Underneath the Candle Glow",
+          "durationSec": 184.41,
+          "src": "audio/cozy-pop-soul/10-underneath-the-candle-glow.m4a",
+          "bytes": 2615438
+        }
+      ]
+    },
+    {
+      "id": "alpine-electronic",
+      "genre": "Alpine Electronic",
+      "album": "Summit at Sunset",
+      "artist": "Bvby Ash",
+      "tagline": "High-altitude breaks & crisp downhill electronic drive.",
+      "accent": "#c96a2b",
+      "cover": null,
+      "totalDurationSec": 1826.4,
+      "tracks": [
+        {
+          "id": "alpine-electronic-01",
+          "n": 1,
+          "title": "Edges Biting",
+          "durationSec": 202.48,
+          "src": "audio/alpine-electronic/01-edges-biting.m4a",
+          "bytes": 2871443
+        },
+        {
+          "id": "alpine-electronic-02",
+          "n": 2,
+          "title": "Gravity Bites",
+          "durationSec": 170.39,
+          "src": "audio/alpine-electronic/02-gravity-bites.m4a",
+          "bytes": 2416668
+        },
+        {
+          "id": "alpine-electronic-03",
+          "n": 3,
+          "title": "Biting the Edge",
+          "durationSec": 191.36,
+          "src": "audio/alpine-electronic/03-biting-the-edge.m4a",
+          "bytes": 2713829
+        },
+        {
+          "id": "alpine-electronic-04",
+          "n": 4,
+          "title": "Steel on Steel",
+          "durationSec": 146.45,
+          "src": "audio/alpine-electronic/04-steel-on-steel.m4a",
+          "bytes": 2077372
+        },
+        {
+          "id": "alpine-electronic-05",
+          "n": 5,
+          "title": "Gravity's Edge",
+          "durationSec": 132.05,
+          "src": "audio/alpine-electronic/05-gravity-s-edge.m4a",
+          "bytes": 1873343
+        },
+        {
+          "id": "alpine-electronic-06",
+          "n": 6,
+          "title": "Cold Sun",
+          "durationSec": 134.44,
+          "src": "audio/alpine-electronic/06-cold-sun.m4a",
+          "bytes": 1907232
+        },
+        {
+          "id": "alpine-electronic-07",
+          "n": 7,
+          "title": "Summit at Sunset",
+          "durationSec": 143.94,
+          "src": "audio/alpine-electronic/07-summit-at-sunset.m4a",
+          "bytes": 2041834
+        },
+        {
+          "id": "alpine-electronic-08",
+          "n": 8,
+          "title": "Summit Pressure",
+          "durationSec": 132.63,
+          "src": "audio/alpine-electronic/08-summit-pressure.m4a",
+          "bytes": 1881571
+        },
+        {
+          "id": "alpine-electronic-09",
+          "n": 9,
+          "title": "Concrete Canyons",
+          "durationSec": 123.86,
+          "src": "audio/alpine-electronic/09-concrete-canyons.m4a",
+          "bytes": 1757180
+        },
+        {
+          "id": "alpine-electronic-10",
+          "n": 10,
+          "title": "Sun on the Tail",
+          "durationSec": 137.23,
+          "src": "audio/alpine-electronic/10-sun-on-the-tail.m4a",
+          "bytes": 1946729
+        },
+        {
+          "id": "alpine-electronic-11",
+          "n": 11,
+          "title": "Needle on the Rhythm",
+          "durationSec": 204.31,
+          "src": "audio/alpine-electronic/11-needle-on-the-rhythm.m4a",
+          "bytes": 2897460
+        },
+        {
+          "id": "alpine-electronic-12",
+          "n": 12,
+          "title": "Needle on the Redline",
+          "durationSec": 107.3,
+          "src": "audio/alpine-electronic/12-needle-on-the-redline.m4a",
+          "bytes": 1522551
+        }
+      ]
+    },
+    {
+      "id": "cyber-space",
+      "genre": "Club & Orchestral",
+      "album": "Transmissions",
+      "artist": "Bvby Ash",
+      "tagline": "Progressive house, melodic synths & symphonic finales.",
+      "accent": "#9b2c7c",
+      "cover": "covers/transmissions.webp",
+      "totalDurationSec": 1318.0,
+      "tracks": [
+        {
+          "id": "cyber-space-01",
+          "n": 1,
+          "title": "Slow Light",
+          "durationSec": 287.84,
+          "src": "audio/cyber-space/01-slow-light.m4a",
+          "bytes": 4081161
+        },
+        {
+          "id": "cyber-space-02",
+          "n": 2,
+          "title": "Aura (Festival Version)",
+          "durationSec": 258.76,
+          "src": "audio/cyber-space/02-aura-festival-version.m4a",
+          "bytes": 3669167
+        },
+        {
+          "id": "cyber-space-03",
+          "n": 3,
+          "title": "First Thought",
+          "durationSec": 243.76,
+          "src": "audio/cyber-space/03-first-thought.m4a",
+          "bytes": 3456548
+        },
+        {
+          "id": "cyber-space-04",
+          "n": 4,
+          "title": "Afterimage",
+          "durationSec": 198.76,
+          "src": "audio/cyber-space/04-afterimage.m4a",
+          "bytes": 2818797
+        },
+        {
+          "id": "cyber-space-05",
+          "n": 5,
+          "title": "Six Seven Claudios",
+          "durationSec": 160.01,
+          "src": "audio/cyber-space/05-six-seven-claudios.m4a",
+          "bytes": 2269572
+        },
+        {
+          "id": "cyber-space-06",
+          "n": 6,
+          "title": "新たな夜明け (A New Dawn)",
+          "durationSec": 168.86,
+          "src": "audio/cyber-space/06-a-new-dawn.m4a",
+          "bytes": 2394964
+        }
+      ]
+    }
+  ]
+}

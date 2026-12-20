@@ -75,6 +75,8 @@ import {
   drawVisionReticle,
 } from './ui/blueprints.js';
 import { AtelierAudio } from './audio/atelierAudio.js';
+import { AtelierRadio } from './audio/atelierRadio.js';
+import { mountRadioPanel } from './ui/radioPanel.js';
 
 // ---- Camera Choreography Presets (Z-up mm) ----
 const CAMERA_PRESETS = {
@@ -105,6 +107,8 @@ function savePrefs(patch) {
 
 const prefs = loadSavedPrefs();
 const audio = new AtelierAudio();
+let radio = null;
+let radioPanel = null;
 
 const state = {
   mode: 'workbench', // 'workbench' | 'boards' | 'robots' | 'campaign' | 'grimoire'
@@ -2002,12 +2006,6 @@ document.querySelectorAll('.mode-btn').forEach((btn) => {
 });
 document.getElementById('theme-select')?.addEventListener('change', (e) => { applyTheme(e.target.value); audio.playClick(640); });
 document.getElementById('font-select')?.addEventListener('change', (e) => { applyFont(e.target.value); audio.playClick(640); });
-document.getElementById('music-toggle')?.addEventListener('click', (e) => {
-  const on = audio.toggleMusic();
-  e.target.textContent = on ? 'Music: On' : 'Music: Off';
-  e.target.setAttribute('aria-pressed', String(on));
-  e.target.classList.toggle('active', on);
-});
 document.getElementById('collapse-panel-btn')?.addEventListener('click', (e) => {
   state.panelCollapsed = !state.panelCollapsed;
   const stage = document.getElementById('stage-row');
@@ -2062,6 +2060,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     bpModal?.classList.remove('open');
     aboutModal?.classList.remove('open');
+    radioPanel?.close();
     if (state.pendingWireFrom) {
       state.pendingWireFrom = null;
       workbenchHw?.setPreviewWire(null, null);
@@ -2076,6 +2075,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === '5') setMode('grimoire');
   else if (e.key.toLowerCase() === 'b') openBlueprintModal();
   else if (e.key.toLowerCase() === 'i') openAboutModal();
+  else if (e.key.toLowerCase() === 'r') radioPanel?.toggle();
   else if (e.key.toLowerCase() === 'm' && state.mode === 'workbench') {
     state.probeMode = !state.probeMode;
     state.pendingWireFrom = null;
@@ -2105,17 +2105,31 @@ async function boot() {
   applyTheme(state.theme);
   applyFont(state.font);
 
-  const [twinRes, propsRes, fleetRes, grimoireRes] = await Promise.all([
+  const [twinRes, propsRes, fleetRes, grimoireRes, radioCatalogRes] = await Promise.all([
     fetch('./public/assets/twins/ballbeam.json').then((r) => r.json()),
     fetch('./public/assets/models/atelier_props.json').then((r) => r.json()),
     fetch('./public/assets/models/robot_fleet.json').then((r) => r.json()),
     fetch('./public/assets/grimoire.json').then((r) => r.json()).catch(() => ({ units: [] })),
+    fetch('./public/assets/radio_catalog.json').then((r) => r.json()).catch(() => null),
   ]);
 
   state.twinData = twinRes;
   state.propsData = propsRes;
   state.fleetData = fleetRes;
   state.grimoireData = grimoireRes;
+
+  if (radioCatalogRes?.stations?.length) {
+    radio = new AtelierRadio(radioCatalogRes, {
+      savedPrefs: prefs,
+      onSave: savePrefs,
+    });
+    radioPanel = mountRadioPanel({
+      radio,
+      audio,
+      panelEl: document.getElementById('radio-panel'),
+      toggleBtn: document.getElementById('radio-toggle'),
+    });
+  }
 
   atelierRoom = buildAtelierRoom(scene);
   applyTheme(state.theme);
@@ -2162,6 +2176,8 @@ async function boot() {
     get camera() { return camera; },
     get scene() { return scene; },
     get ballBeamTwin() { return ballBeamTwin; },
+    get radio() { return radio; },
+    get radioPanel() { return radioPanel; },
     BALLBEAM_WIRING_STEPS,
   };
 

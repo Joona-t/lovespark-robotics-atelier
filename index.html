@@ -48,7 +48,10 @@
           <option value="atkinson">Font: Atkinson</option>
         </select>
 
-        <button id="music-toggle" class="ctrl-btn" type="button" aria-pressed="false">Music: Off</button>
+        <button id="radio-toggle" class="ctrl-btn radio-toggle-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="radio-panel" title="Open LoveSpark Radio — switch genres &amp; Bvby Ash album tracks">
+          <span class="radio-led" aria-hidden="true"></span>
+          <span id="radio-toggle-label">Radio</span>
+        </button>
       </div>
     </header>
 
@@ -93,6 +96,9 @@
       <div id="blueprint-svg-wrap"></div>
     </div>
   </div>
+
+  <!-- Floating LoveSpark Radio Tuner Drawer (non-blocking so the 3D bench stays interactive) -->
+  <aside id="radio-panel" class="radio-panel" aria-label="LoveSpark Radio tuner" hidden></aside>
 
   <!-- Modal: Work in Progress, Site Inspiration & Real-Life Robotics Roadmap -->
   <div id="about-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="about-title">

@@ -1,14 +1,12 @@
 /**
- * Procedural Web Audio Foley + Cozy Ghibli-Inspired Studio Lo-Fi Music Box.
- * Zero external audio downloads; respects user gesture policy and crisp Sound/Music toggles.
+ * Procedural Web Audio Foley for LoveSpark Robotics Atelier.
+ * Crisp tactile click, probe beep, stamp celebration, and electrical fault feedback.
+ * Album radio playback lives in atelierRadio.js.
  */
 export class AtelierAudio {
   constructor() {
     this.ctx = null;
     this.sfxEnabled = true;
-    this.musicEnabled = false;
-    this.musicTimer = null;
-    this.noteIdx = 0;
   }
 
   ensureCtx() {
@@ -87,41 +85,5 @@ export class AtelierAudio {
     osc.connect(gain).connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.24);
-  }
-
-  toggleMusic() {
-    this.musicEnabled = !this.musicEnabled;
-    if (this.musicEnabled) {
-      this.ensureCtx();
-      // Cozy pentatonic / major-7th Ghibli celesta progression (Fmaj7 -> Em7 -> Dm7 -> Cmaj7)
-      const melody = [
-        349.23, 440.0, 523.25, 659.25,
-        329.63, 392.0, 493.88, 587.33,
-        293.66, 349.23, 440.0, 523.25,
-        261.63, 329.63, 392.0, 493.88,
-      ];
-      const tick = () => {
-        if (!this.musicEnabled || !this.ctx) return;
-        const freq = melody[this.noteIdx % melody.length];
-        this.noteIdx++;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.032, now + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.15);
-        osc.connect(gain).connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 1.2);
-      };
-      tick();
-      this.musicTimer = setInterval(tick, 680);
-    } else if (this.musicTimer) {
-      clearInterval(this.musicTimer);
-      this.musicTimer = null;
-    }
-    return this.musicEnabled;
   }
 }

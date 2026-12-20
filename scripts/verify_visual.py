@@ -10,6 +10,7 @@ Verifies:
 - 3D Board Explorer anti-overlap callout labels + all 3 themes + OpenDyslexic + Atkinson
 """
 import os
+import re
 import subprocess
 import sys
 import time
@@ -225,6 +226,39 @@ def main():
             page.click("#close-about")
             page.wait_for_timeout(120)
             assert not page.locator("#about-modal.open").is_visible(), "Expected #about-modal to close cleanly"
+
+            # LoveSpark Radio Tuner: open, verify 6 genre stations, switch genre & track, real audio metadata load, 0 AI copy!
+            assert page.locator("#radio-toggle").is_visible(), "Expected #radio-toggle in top bar"
+            assert page.locator("#music-toggle").count() == 0, "Legacy #music-toggle should be replaced by #radio-toggle"
+            page.click("#radio-toggle")
+            page.wait_for_timeout(200)
+            assert page.locator("#radio-panel.open").is_visible(), "Expected #radio-panel to open"
+            assert page.locator("#radio-stations .radio-station-btn").count() == 6, "Expected 6 genre stations"
+            radio_text = page.locator("#radio-panel").inner_text()
+            for needle in ["LoveSpark Radio", "Bvby Ash", "Jazz House", "Bossa Nova", "Lo-Fi & Chillhop", "Cozy Pop & Soul", "Alpine Electronic", "Club & Orchestral"]:
+                assert needle in radio_text, f"Expected {needle!r} in #radio-panel"
+            for banned in ["Gemini", "AI-generated", "Suno", "Udio"]:
+                assert not re.search(rf"\b{re.escape(banned)}\b", radio_text, re.I), f"Banned copy {banned!r} visible in #radio-panel"
+            page.click("[data-station-id='bossa-nova']")
+            page.wait_for_timeout(350)
+            assert "Horas de Brisa" in page.locator("#radio-now-eyebrow").inner_text()
+            page.click("[data-track-index='3']")
+            page.wait_for_function("() => window.__ATELIER__?.radio?.audio?.readyState >= 1 && window.__ATELIER__.radio.audio.duration > 100", timeout=10000)
+            assert "Pé no Asfalto" in page.locator("#radio-now-title").inner_text()
+            layout_issues += check_layout_geometry(page, "1440-radio-open")
+            page.screenshot(path=str(SHOTS / "v2_radio_light.png"))
+            page.select_option("#theme-select", "aizome")
+            page.wait_for_timeout(120)
+            page.screenshot(path=str(SHOTS / "v2_radio_dark.png"))
+            page.select_option("#theme-select", "bubblegum")
+            page.wait_for_timeout(120)
+            page.screenshot(path=str(SHOTS / "v2_radio_bubblegum.png"))
+            page.select_option("#theme-select", "atelier")
+            page.click("#radio-play")  # pause so headless audio stays quiet for rest of sweep
+            page.click("#radio-close-btn")
+            page.wait_for_timeout(120)
+            assert not page.locator("#radio-panel.open").is_visible(), "Expected #radio-panel to close cleanly"
+
             # Act 3 wire map: every theme x every font, partly wired and fully wired; light + dark screenshots
             for theme in ["atelier", "bubblegum", "aizome"]:
                 for font in ["theme", "opendyslexic", "atkinson"]:
@@ -368,6 +402,12 @@ def main():
                     layout_issues += check_layout_geometry(page, "375x812-about-modal")
                     page.screenshot(path=str(SHOTS / "v2_375_about_modal.png"))
                     page.click("#close-about")
+                    page.wait_for_timeout(120)
+                    page.click("#radio-toggle")
+                    page.wait_for_timeout(200)
+                    layout_issues += check_layout_geometry(page, "375x812-radio")
+                    page.screenshot(path=str(SHOTS / "v2_375_radio.png"))
+                    page.click("#radio-close-btn")
                     page.wait_for_timeout(120)
                     page.click("[data-mode='robots']")
                     page.wait_for_timeout(700)
