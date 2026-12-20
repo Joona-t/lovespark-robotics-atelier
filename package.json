@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "description": "Bandai Namco x Studio Ghibli cozy 3D robotics learning game built on LoveSpark's Robot Lab CAD/MuJoCo teaching twins.",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "serve": "node scripts/serve.mjs",
     "test": "node --test tests/*.test.mjs",
