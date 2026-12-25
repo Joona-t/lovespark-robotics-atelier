@@ -2183,12 +2183,15 @@ async function boot() {
 
   let last = performance.now();
   let frameCount = 0;
+  let rafId = 0;
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function tick(now) {
-    requestAnimationFrame(tick);
+    rafId = 0;
+    if (document.hidden) return;
+    rafId = requestAnimationFrame(tick);
     frameCount++;
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
     const t = now / 1000;
 
@@ -2270,7 +2273,25 @@ async function boot() {
 
     renderer.render(scene, camera);
   }
-  requestAnimationFrame(tick);
+
+  function startLoop() {
+    if (document.hidden || rafId) return;
+    last = performance.now();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function stopLoop() {
+    if (!rafId) return;
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopLoop();
+    else startLoop();
+  });
+
+  startLoop();
 }
 
 boot().catch((err) => {
